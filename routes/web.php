@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GeminiChatController;
+use App\Http\Controllers\JurnalController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -14,7 +15,17 @@ Route::view('/music', 'music')->name('music');
 Route::view('/after-breathing', 'after-breathing')->name('after-breathing');
 Route::view('/chat-option', 'chat-option')->name('chat-option');
 Route::view('/chat-interface', 'chat-interface')->name('chat-interface');
-Route::view('/journal', 'journal')->name('journal');
+// Dikerjakan oleh: fachry2005 (UC 4.1 Jurnal dan Refleksi)
+Route::middleware('auth')->group(function () {
+    Route::get('/journal', [JurnalController::class, 'index'])
+        ->name('journal');
+    Route::post('/journal', [JurnalController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('journal.store');
+    Route::post('/journal/draft', [JurnalController::class, 'saveDraft'])
+        ->middleware('throttle:120,1')
+        ->name('journal.draft');
+});
 Route::view('/journal-summary', 'journal-summary')->name('journal-summary');
 Route::view('/decision', 'decision')->name('decision');
 Route::view('/decision-summary', 'decision-summary')->name('decision-summary');

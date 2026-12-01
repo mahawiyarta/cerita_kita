@@ -23,7 +23,9 @@ Route::view('/action-plan', 'action-plan')->name('action-plan');
 Route::view('/psikolog', 'psikolog')->name('psikolog');
 Route::view('/profile', 'profile')->name('profile');
 Route::get('/sesi-saya', [SessionController::class, 'index'])->name('sesi-saya');
-
+Route::get('/sesi-saya/{id}', [SessionController::class, 'show'])
+    ->whereNumber('id')
+    ->name('sesi-saya.show');
 Route::post(
     '/chat/curhat/send',
     [GeminiChatController::class, 'send']

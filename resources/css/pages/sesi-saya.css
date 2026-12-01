@@ -1,0 +1,175 @@
+/* Dikerjakan oleh: Asha */
+.sessions-page {
+    max-width: 393px;
+    min-height: 100vh;
+    margin-inline: auto;
+    background: var(--color-white);
+    color: var(--color-text);
+    font-family: var(--font-modal);
+}
+
+.sessions-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 64px;
+    padding-inline: 20px;
+    background: #d6e4da;
+    color: #3a5a43;
+}
+
+.sessions-header a,
+.sessions-info img,
+.sessions-preparation img {
+    flex: none;
+}
+
+.sessions-header h1,
+.sessions-info h3 {
+    font-size: 18px;
+    line-height: 24px;
+}
+
+.sessions-header h1,
+.sessions-content h2 {
+    font-weight: 700;
+}
+
+.sessions-content {
+    padding: 24px 20px 32px;
+}
+
+.sessions-content h2 {
+    font-size: 20px;
+    line-height: 28px;
+}
+
+.sessions-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 16px;
+    border-bottom: 1px solid #eaf0eb;
+}
+
+.sessions-tabs a {
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    padding: 12px 0 10px;
+    color: #727972;
+    text-align: center;
+}
+
+.sessions-tabs a[aria-current='page'] {
+    border-bottom-color: #355e43;
+    color: #355e43;
+}
+
+.sessions-tabs a,
+.sessions-actions button,
+.sessions-preparation h3 {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.24px;
+}
+
+.sessions-list {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.sessions-card,
+.sessions-preparation {
+    border: 1px solid #eaf0eb;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.sessions-card {
+    box-shadow: 0 4px 12px rgb(0 0 0 / 4%);
+}
+
+.sessions-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.sessions-avatar {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.sessions-info {
+    min-width: 0;
+}
+
+.sessions-info h3 {
+    font-weight: 600;
+}
+
+.sessions-info p {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.sessions-info p,
+.sessions-preparation p,
+.sessions-empty {
+    color: var(--color-description);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.sessions-info .sessions-status {
+    margin-top: 4px;
+    color: #355e43;
+    font-weight: 600;
+}
+
+.sessions-date {
+    margin-top: 4px;
+}
+
+.sessions-actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.sessions-actions button {
+    width: 100%;
+    border-radius: 8px;
+    padding: 8px;
+    color: #954738;
+}
+
+.sessions-actions button:first-child {
+    padding: 12px;
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+.sessions-preparation {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+    background: #eaf4f6;
+}
+
+.sessions-preparation h3 {
+    color: #355e43;
+}
+
+.sessions-demo {
+    margin-top: 12px;
+    color: #727972;
+    font-size: 12px;
+    line-height: 16px;
+}

@@ -21,6 +21,8 @@ export default defineConfig({
                     'resources/css/pages/action-plan.css',
                     'resources/css/pages/psikolog.css',
                     'resources/css/pages/profile.css',
+                    'resources/css/pages/sesi-saya.css',
+                    'resources/css/pages/detail-sesi.css',
                     'resources/js/app.js',
             ],
             refresh: true,

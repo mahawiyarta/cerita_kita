@@ -1,0 +1,146 @@
+/* Dikerjakan oleh: Asha E */
+.session-detail {
+    max-width: 393px;
+    min-height: 100vh;
+    margin-inline: auto;
+    background: var(--color-white);
+    color: var(--color-black);
+}
+
+.session-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 64px;
+    padding-inline: 20px;
+    background: #d6e4da;
+    color: #3a5a43;
+}
+
+.session-detail-header a {
+    flex: none;
+}
+
+.session-detail-header h1,
+.session-detail-provider h2 {
+    font-family: var(--font-modal);
+    font-size: 18px;
+    line-height: 24px;
+}
+
+.session-detail-header h1 {
+    font-weight: 700;
+}
+
+.session-detail-content {
+    padding: 56px 17px 48px;
+}
+
+.session-detail-provider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: var(--color-text);
+}
+
+.session-detail-photo {
+    display: grid;
+    width: 90px;
+    height: 90px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: #eaf7f1;
+}
+
+.session-detail-photo img {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.session-detail-provider h2 {
+    font-weight: 600;
+}
+
+.session-detail-rating {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+    border-radius: 999px;
+    padding: 2px 8px;
+    background: #eaf4f6;
+    color: #355e43;
+    font-family: var(--font-modal);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.24px;
+}
+
+.session-detail-fields {
+    display: grid;
+    gap: 18px;
+    min-height: 322px;
+    border-radius: 10px;
+    padding: 20px 12px 24px 21px;
+    background: #d6e4da;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.session-detail-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.session-detail-field img {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    margin-top: 6px;
+    object-fit: contain;
+}
+
+.session-detail-notes {
+    margin-top: 20px;
+}
+
+.session-detail-notes h2 {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 32px;
+}
+
+.session-detail-note-box {
+    min-height: 95px;
+    border: 1px solid #d6e4da;
+    border-radius: 10px;
+}
+
+.session-detail-demo {
+    margin-top: 8px;
+    color: var(--color-description);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.session-detail-return {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    margin: 43px 3px 0 6px;
+    border-radius: 14px;
+    padding: 8px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 20px;
+}

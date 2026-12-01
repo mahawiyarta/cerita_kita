@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GeminiChatController;
 use App\Http\Controllers\JurnalController;
+use App\Http\Controllers\RefleksiHarianController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -26,7 +27,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:120,1')
         ->name('journal.draft');
 });
-Route::view('/journal-summary', 'journal-summary')->name('journal-summary');
+// Dikerjakan oleh: fachry2005 (UC 4.2 Refleksi Harian)
+Route::middleware('auth')->group(function () {
+    Route::get('/journal-summary', [RefleksiHarianController::class, 'index'])
+        ->name('journal-summary');
+});
 Route::view('/decision', 'decision')->name('decision');
 Route::view('/decision-summary', 'decision-summary')->name('decision-summary');
 Route::view('/action-plan', 'action-plan')->name('action-plan');

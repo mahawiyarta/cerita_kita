@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GeminiChatController;
+use App\Http\Controllers\SessionController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -21,6 +22,7 @@ Route::view('/decision-summary', 'decision-summary')->name('decision-summary');
 Route::view('/action-plan', 'action-plan')->name('action-plan');
 Route::view('/psikolog', 'psikolog')->name('psikolog');
 Route::view('/profile', 'profile')->name('profile');
+Route::get('/sesi-saya', [SessionController::class, 'index'])->name('sesi-saya');
 
 Route::post(
     '/chat/curhat/send',

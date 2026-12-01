@@ -114,7 +114,7 @@
                 </h2>
 
                 <div class="profile-menu-list">
-                    <div class="profile-menu-item">
+                    <a class="profile-menu-item" href="{{ route('sesi-saya') }}">
                         <img
                             src="{{ asset('icons/mysession.svg') }}"
                             alt=""
@@ -128,7 +128,7 @@
                             alt=""
                             class="profile-menu-arrow"
                         >
-                    </div>
+                    </a>
                 </div>
             </section>
             <section class="profile-menu-card">

@@ -23,7 +23,8 @@
             Tempat aman untuk bercerita<br>
             dan tumbuh lebih baik
         </p>
-        <form id="login-form" class="login-form">
+        <form id="login-form" class="login-form" method="POST" action="{{ route('login.attempt') }}">
+            @csrf
             <label for="email" class="sr-only">
                 Email
             </label>
@@ -39,6 +40,7 @@
                     name="email"
                     class="login-input"
                     placeholder="Email"
+                    value="{{ old('email') }}"
                     autocomplete="email"
                     required
                 >
@@ -74,6 +76,9 @@
                     >
                 </button>
             </div>
+            @error('email')
+                <p class="text-center text-xs text-red-600" role="alert">{{ $message }}</p>
+            @enderror
             <button type="submit" class="login-button">
                 Login
             </button>
@@ -98,6 +103,9 @@
         ></p>
     </div>
 </section>
+<form id="anonymous-form" method="POST" action="{{ route('login.anonymous') }}" hidden>
+    @csrf
+</form>
 @include('components.modal-anonim')
 
 @endsection
@@ -117,11 +125,8 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('anonymous-modal');
     const modalCloseButton =
         document.getElementById('anonymous-modal-close');
-    const loginForm =
-        document.getElementById('login-form');
     const registerLink =
         document.getElementById('register-link');
-    const homeUrl = "{{ route('home') }}";
     toggleButton.addEventListener('click', function () {
         const isHidden =
             passwordInput.type === 'password';
@@ -137,10 +142,6 @@ document.addEventListener('DOMContentLoaded', function () {
             'aria-pressed',
             String(isHidden)
         );
-    });
-    loginForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        window.location.assign(homeUrl);
     });
     let previousFocus = null;
     function openAnonymousModal() {
@@ -161,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     modalCloseButton.addEventListener('click', function () {
         closeAnonymousModal();
-        window.location.assign(homeUrl);
+        document.getElementById('anonymous-form').submit();
     });
     anonymousModal.addEventListener('click', function (event) {
         if (event.target === anonymousModal) {

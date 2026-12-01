@@ -2,12 +2,22 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GeminiChatController;
+use App\Http\Controllers\AuthController;
 
 Route::get('/', function () {
     return redirect()->route('login');
 })->name('intro');
 
 Route::view('/login', 'login')->name('login');
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:10,1')
+    ->name('login.attempt');
+Route::post('/login/anonim', [AuthController::class, 'loginAnonymous'])
+    ->name('login.anonymous');
+// Sementara, sampai dashboard psikolog (UC-9) dibuat
+Route::get('/psikolog/dashboard', fn () => 'Dashboard Psikolog')
+    ->middleware('auth')
+    ->name('psikolog.dashboard');
 Route::view('/home', 'home')->name('home');
 Route::view('/breathing-space', 'breathing-space')->name('breathing-space');
 Route::view('/music', 'music')->name('music');

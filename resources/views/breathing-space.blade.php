@@ -67,7 +67,7 @@
                             role="timer"
                             aria-live="off"
                         >
-                            5
+                            4
                         </strong>
                         <span class="breathing-seconds">
                             detik
@@ -120,8 +120,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const phases = [
         {
             name: 'Tarik napas',
-            duration: 5,
+            duration: 4,
             className: 'is-inhaling'
+        },
+        {
+            name: 'Tahan napas',
+            duration: 2,
+            className: 'is-holding'
         },
         {
             name: 'Hembuskan',
@@ -144,6 +149,7 @@ document.addEventListener('DOMContentLoaded', function () {
         breathingCount.textContent = currentPhase.duration;
         breathingRing.classList.remove(
             'is-inhaling',
+            'is-holding',
             'is-exhaling'
         );
         breathingRing.classList.add(

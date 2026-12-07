@@ -1,4 +1,3 @@
-{{-- Dikerjakan oleh: fachry2005 --}}
 @extends('layouts.app')
 
 @section('title', 'Refleksi Hari Ini - Cerita Kita')

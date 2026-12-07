@@ -1,6 +1,6 @@
 <?php
 
-// Dikerjakan oleh: fachry2005
+// Dikerjakan oleh: Fachry Fariska Ilham 
 
 namespace App\Http\Controllers;
 

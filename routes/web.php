@@ -2,7 +2,8 @@
 
 use App\Http\Controllers\BreathingController;
 use App\Http\Controllers\GeminiChatController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MoodController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -16,19 +17,21 @@ Route::view('/login', 'login')->name('login');
 
 Route::post('/login', [AuthController::class, 'store'])
     ->middleware('throttle:10,1')
-    ->name('login.store');
-
-// =====================================================
-// HALAMAN UTAMA
-// =====================================================
-
-Route::view('/home', 'home')->name('home');
-Route::get('/breathing-space', [BreathingController::class, 'index'])
-    ->name('breathing-space');
-Route::post('/breathing-space/start', [BreathingController::class, 'start'])
-    ->name('breathing-space.start');
-Route::post('/breathing-space/finish', [BreathingController::class, 'finish'])
-    ->name('breathing-space.finish');
+    ->name('login.attempt');
+Route::post('/login/anonim', [AuthController::class, 'loginAnonymous'])
+    ->name('login.anonymous');
+// Sementara, sampai dashboard psikolog (UC-9) dibuat
+Route::get('/psikolog/dashboard', fn () => 'Dashboard Psikolog')
+    ->middleware('auth')
+    ->name('psikolog.dashboard');
+Route::get('/home', [MoodController::class, 'index'])->name('home');
+Route::middleware('auth')->group(function () {
+    Route::post('/mood', [MoodController::class, 'store'])
+        ->name('mood.store');
+    Route::get('/mood/tren', [MoodController::class, 'weeklyTrend'])
+        ->name('mood.tren');
+});
+Route::view('/breathing-space', 'breathing-space')->name('breathing-space');
 Route::view('/music', 'music')->name('music');
 
 Route::view('/after-breathing', 'after-breathing')

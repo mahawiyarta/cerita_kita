@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DecisionsController;
 use App\Http\Controllers\GeminiChatController;
 use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\RefleksiHarianController;
@@ -104,6 +105,36 @@ Route::middleware('auth')->group(function () {
 
 
     // -------------------------------------------------
+    // UC-5.1 DECISION & CRISIS SUPPORT
+    // -------------------------------------------------
+
+    // Halaman pilih kategori Decision Support.
+    Route::view('/decision', 'decision')->name('decision');
+
+    // Membuat sesi Decision Support.
+    Route::post('/decisions', [
+        DecisionsController::class,
+        'startSession'
+    ])
+        ->middleware('throttle:20,1')
+        ->name('decisions.start');
+
+    // Form Timbang Keputusan.
+    Route::get('/decision-summary', [
+        DecisionsController::class,
+        'tampilkanFormTimbangKeputusan'
+    ])->name('decision-summary');
+
+    // Menyimpan opsi pertimbangan.
+    Route::post('/decision-summary', [
+        DecisionsController::class,
+        'simpanPertimbangan'
+    ])
+        ->middleware('throttle:20,1')
+        ->name('decision-summary.store');
+
+
+    // -------------------------------------------------
     // LOGOUT
     // -------------------------------------------------
 
@@ -115,11 +146,6 @@ Route::middleware('auth')->group(function () {
 // =====================================================
 // HALAMAN LAINNYA
 // =====================================================
-
-Route::view('/decision', 'decision')->name('decision');
-
-Route::view('/decision-summary', 'decision-summary')
-    ->name('decision-summary');
 
 Route::view('/action-plan', 'action-plan')
     ->name('action-plan');

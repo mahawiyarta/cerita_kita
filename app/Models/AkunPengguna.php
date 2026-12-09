@@ -31,4 +31,12 @@ class AkunPengguna extends Authenticatable
     {
         return $this->peran === 'psikolog';
     }
+    public function psikolog(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(
+            Psikolog::class,
+            'akun_id',
+            'id'
+        );
+    }
 }

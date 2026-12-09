@@ -2,8 +2,46 @@
 @section('title', 'Detail Psikolog - CeritaKita')
 @push('styles')
     @vite('resources/css/pages/psikolog-detail.css')
+    <style>
+        .psychologist-detail-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+    </style>
 @endpush
 @section('content')
+
+@unless(isset($errorMessage))
+@php
+    $nama = rtrim((string) $dataPsikolog->nama, '.');
+    $profil = $dataPsikolog->profilPraktik;
+    $jenisSesi = $dataPsikolog->tarifSesi
+        ->pluck('jenis_sesi')
+        ->map(fn ($jenis) => strtolower(trim($jenis)));
+    $online = $jenisSesi->contains('online');
+    $offline = $jenisSesi->contains('offline');
+    $tipeSesi = $online && $offline
+        ? 'Hybrid'
+        : ($online ? 'Online' : ($offline ? 'Offline' : 'Belum tersedia'));
+    $psychologist = [
+        'name' => $dataPsikolog->nama,
+        'image' => $nama === 'Rizky Amalia, M.Psi'
+            ? 'images/psikolog1.png'
+            : 'icons/psikolog3.svg',
+        'rating' => $rataRating !== null ? number_format($rataRating, 1, '.', '') : '—',
+        'reviews' => $jumlahUlasan,
+        'sessions' => $jumlahSesi,
+        'specialty' => $profil->tag_utama ?? 'Belum ada tag',
+        'experience' => $dataPsikolog->pengalaman_tahun,
+        'language' => $profil->bahasa ?? 'Belum diisi',
+        'specializations' => $dataPsikolog->spesialisasi->pluck('nama'),
+        'about' => $dataPsikolog->bio,
+        'method' => $profil->metode_terapi ?? 'Belum diisi',
+        'location' => $dataPsikolog->lokasi_praktik,
+        'session_type' => $tipeSesi,
+    ];
+@endphp
+@endunless
 
 <section class="psychologist-detail-page">
     <div class="psychologist-detail-container">
@@ -19,6 +57,22 @@
                 >
             </a>
         </header>
+        @if (isset($errorMessage))
+            <main class="psychologist-detail-content">
+                <section class="psychologist-detail-section" role="alert">
+                    <h1>Detail psikolog</h1>
+                    <p>{{ $errorMessage }}</p>
+                    @if ($errorStatus === 500)
+                        <a class="psychologist-detail-button"
+                            href="{{ route('psikolog-detail', ['id' => $psikologId]) }}">
+                            Coba Lagi
+                        </a>
+                    @else
+                        <a href="{{ route('psikolog') }}">Kembali ke daftar psikolog</a>
+                    @endif
+                </section>
+            </main>
+        @else
         <main class="psychologist-detail-content">
             <div class="psychologist-detail-profile">
                 <div class="psychologist-detail-avatar">
@@ -36,7 +90,11 @@
                         {{ $psychologist['rating'] }}
                     </strong>
                     <span>
-                        ({{ $psychologist['reviews'] }} ulasan)
+                        @if ($psychologist['reviews'] > 0)
+                            ({{ $psychologist['reviews'] }} ulasan)
+                        @else
+                            (Belum ada ulasan)
+                        @endif
                     </span>
                 </div>
                 <h1 class="psychologist-detail-name">
@@ -77,11 +135,13 @@
             <section class="psychologist-detail-section">
                 <h2>Spesialisasi</h2>
                 <div class="psychologist-detail-specializations">
-                    @foreach ($psychologist['specializations'] as $specialization)
+                    @forelse ($psychologist['specializations'] as $specialization)
                         <span class="psychologist-detail-chip">
                             {{ $specialization }}
                         </span>
-                    @endforeach
+                    @empty
+                        <p>Belum ada spesialisasi.</p>
+                    @endforelse
                 </div>
             </section>
             <section class="psychologist-detail-section">
@@ -107,12 +167,36 @@
                     </p>
                 </div>
             </section>
+            <section class="psychologist-detail-section">
+                <h2>Tarif Konsultasi</h2>
+                <div class="psychologist-detail-information">
+                    @forelse ($dataPsikolog->tarifSesi as $tarif)
+                        <p>
+                            {{ ucfirst(strtolower(trim($tarif->jenis_sesi))) }}
+                            · {{ $tarif->durasi_menit }} menit
+                        </p>
+                        <p>
+                            @if ($tarif->diskon_diterapkan)
+                                Tarif Mahasiswa:
+                                <strong>Rp{{ number_format($tarif->tarif_tampil, 0, ',', '.') }}</strong>
+                                <del>Rp{{ number_format($tarif->tarif_normal, 0, ',', '.') }}</del>
+                            @else
+                                Tarif Normal:
+                                <strong>Rp{{ number_format($tarif->tarif_normal, 0, ',', '.') }}</strong>
+                            @endif
+                        </p>
+                    @empty
+                        <p>Tarif belum tersedia.</p>
+                    @endforelse
+                </div>
+            </section>
         </main>
         <footer class="psychologist-detail-footer">
             <button
                 type="button"
                 id="choose-schedule-button"
                 class="psychologist-detail-button"
+                @disabled($jadwalPenuh || $dataPsikolog->tarifSesi->isEmpty())
             >
                 Pilih Jadwal
             </button>
@@ -120,8 +204,17 @@
                 id="schedule-feedback"
                 class="psychologist-detail-feedback"
                 role="status"
-            ></p>
+            >
+                @if ($jadwalPenuh)
+                    Belum ada jadwal yang tersedia.
+                @elseif ($dataPsikolog->tarifSesi->isEmpty())
+                    Tarif konsultasi belum tersedia.
+                @else
+                    {{ $jumlahSlot }} jadwal tersedia.
+                @endif
+            </p>
         </footer>
+        @endif
     </div>
 </section>
 
@@ -137,6 +230,7 @@
         const feedback = document.getElementById(
             'schedule-feedback'
         );
+        if (!scheduleButton || !feedback) return;
         scheduleButton.addEventListener('click', function () {
             feedback.textContent =
                 'Halaman pemilihan jadwal akan ditambahkan pada tahap berikutnya.';

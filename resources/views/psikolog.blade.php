@@ -4,9 +4,28 @@
 
 @push('styles')
     @vite('resources/css/pages/psikolog.css')
+    <style>
+        #psikolog-search[hidden] {
+            display: none !important;
+        }
+        #psikolog-search:not([hidden]) {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #psikolog-search-input {
+            flex: 1;
+            min-width: 0;
+        }
+    </style>
 @endpush
 
 @section('content')
+
+@php
+    $selectedSession = request('jenis_sesi', 'online') ?: 'online';
+    $keyword = (string) request('search', '');
+@endphp
 
 <section class="psikolog-page">
     <div class="psikolog-container">
@@ -18,7 +37,7 @@
                     id="psikolog-search-toggle"
                     class="psikolog-header-button"
                     aria-label="Cari psikolog"
-                    aria-expanded="false"
+                    aria-expanded="{{ $keyword !== '' ? 'true' : 'false' }}"
                     aria-controls="psikolog-search"
                 >
                     <img
@@ -41,18 +60,33 @@
             </div>
         </header>
         <main class="psikolog-content">
-            <div
+            <form
+                method="GET"
+                action="{{ route('psikolog', [], false) }}"
                 id="psikolog-search"
                 class="psikolog-search"
-                hidden
+                role="search"
+                @if ($keyword === '') hidden @endif
             >
                 <input
+                    type="hidden"
+                    name="jenis_sesi"
+                    id="psikolog-selected-session"
+                    value="{{ $selectedSession }}"
+                >
+                <input
                     type="search"
+                    name="search"
                     id="psikolog-search-input"
+                    value="{{ $keyword }}"
+                    maxlength="100"
                     placeholder="Cari nama atau spesialisasi..."
                     aria-label="Cari nama atau spesialisasi psikolog"
                 >
-            </div>
+                <button type="submit" class="psikolog-header-button" aria-label="Cari">
+                    <img src="{{ asset('icons/search.svg') }}" alt="">
+                </button>
+            </form>
             <div class="psikolog-progress">
                 <div class="psikolog-progress-labels">
                     <span class="psikolog-step">
@@ -80,25 +114,25 @@
             >
                 <button
                     type="button"
-                    class="psikolog-session-type active"
+                    class="psikolog-session-type{{ $selectedSession === 'online' ? ' active' : '' }}"
                     data-session="online"
-                    aria-pressed="true"
+                    aria-pressed="{{ $selectedSession === 'online' ? 'true' : 'false' }}"
                 >
                     Online
                 </button>
                 <button
                     type="button"
-                    class="psikolog-session-type"
+                    class="psikolog-session-type{{ $selectedSession === 'offline' ? ' active' : '' }}"
                     data-session="offline"
-                    aria-pressed="false"
+                    aria-pressed="{{ $selectedSession === 'offline' ? 'true' : 'false' }}"
                 >
                     Offline
                 </button>
                 <button
                     type="button"
-                    class="psikolog-session-type"
+                    class="psikolog-session-type{{ $selectedSession === 'hybrid' ? ' active' : '' }}"
                     data-session="hybrid"
-                    aria-pressed="false"
+                    aria-pressed="{{ $selectedSession === 'hybrid' ? 'true' : 'false' }}"
                 >
                     Hybrid
                 </button>
@@ -124,144 +158,78 @@
                 </div>
             </div>
             <div class="psikolog-list">
-                <article
-                    class="psikolog-card"
-                    data-search="rizky amalia anxiety academic stress"
-                >
-                    <a
-                        href="{{ route('psikolog-detail', ['id' => 1]) }}"
-                        class="psikolog-card-top psikolog-detail-link"
-                    >
-                        <div class="psikolog-avatar">
-                            <img
-                                src="{{ asset('images/psikolog1.png') }}"
-                                alt="Foto profil Rizky Amalia"
-                            >
-                        </div>
-                        <div class="psikolog-card-info">
-                            <div class="psikolog-name-row">
-                                <h2 class="psikolog-name">
-                                    Rizky Amalia, M.Psi
-                                </h2>
-                                <span class="psikolog-rating">
-                                    <img
-                                        src="{{ asset('icons/rating.svg') }}"
-                                        alt=""
-                                    >
-                                    4.9
-                                </span>
+                @foreach ($daftarPsikolog as $psikolog)
+                    @php
+                        $nama = rtrim((string) $psikolog->nama, '.');
+                        $fotoRizky = $nama === 'Rizky Amalia, M.Psi';
+                        $foto = $fotoRizky
+                            ? 'images/psikolog1.png'
+                            : 'icons/psikolog3.svg';
+                        $tag = $psikolog->profilPraktik->tag_utama
+                            ?? 'Belum ada tag';
+                        $pilihanTarif = $psikolog->tarifSesi
+                            ->filter(fn ($tarif) => $selectedSession === 'hybrid'
+                                ? in_array(strtolower(trim($tarif->jenis_sesi)), ['online', 'offline'], true)
+                                : strtolower(trim($tarif->jenis_sesi)) === $selectedSession)
+                            ->sortBy('tarif_tampil');
+                        $tarifTerpilih = $pilihanTarif->first();
+                        $formatTarif = fn ($nilai) => $nilai === null
+                            ? ''
+                            : 'Rp' . number_format($nilai, 0, ',', '.');
+                    @endphp
+                    <article class="psikolog-card">
+                        <a
+                            href="{{ route('psikolog-detail', ['id' => $psikolog->id]) }}"
+                            class="psikolog-card-top psikolog-detail-link"
+                        >
+                            <div class="psikolog-avatar{{ $fotoRizky ? '' : ' placeholder' }}">
+                                <img
+                                    src="{{ asset($foto) }}"
+                                    alt="Profil {{ $psikolog->nama }}"
+                                >
                             </div>
-                            <span class="psikolog-specialty">
-                                Anxiety &amp; Academic Stress
-                            </span>
-                            <p class="psikolog-price">
-                                Tarif Mahasiswa:
-                                Rp150.000 / Sesi
-                            </p>
-                        </div>
-                    </a>
-                    <a
-                        href="{{ route('psikolog-detail', ['id' => 1]) }}"
-                        class="psikolog-schedule-button"
-                    >
-                        Pilih Jadwal
-                    </a>
-                </article>
-                <article
-                    class="psikolog-card"
-                    data-search="aris setiawan trauma self love"
-                >
-                    <a
-                        href="{{ route('psikolog-detail', ['id' => 2]) }}"
-                        class="psikolog-card-top psikolog-detail-link"
-                    >
-                        <div class="psikolog-avatar placeholder">
-                            <img
-                                src="{{ asset('icons/psikolog3.svg') }}"
-                                alt="Ikon profil Dr. Aris Setiawan"
-                            >
-                        </div>
-                        <div class="psikolog-card-info">
-                            <div class="psikolog-name-row">
-                                <h2 class="psikolog-name">
-                                    Dr. Aris Setiawan
-                                </h2>
-                                <span class="psikolog-rating">
-                                    <img
-                                        src="{{ asset('icons/rating.svg') }}"
-                                        alt=""
-                                    >
-                                    4.8
+                            <div class="psikolog-card-info">
+                                <div class="psikolog-name-row">
+                                    <h2 class="psikolog-name">
+                                        {{ $psikolog->nama }}
+                                    </h2>
+                                    <span class="psikolog-rating">
+                                        <img
+                                            src="{{ asset('icons/rating.svg') }}"
+                                            alt=""
+                                        >
+                                        {{ $psikolog->rata_rating !== null ? number_format($psikolog->rata_rating, 1, '.', '') : '—' }}
+                                    </span>
+                                </div>
+                                <span class="psikolog-specialty">
+                                    {{ $tag }}
                                 </span>
+                                <p class="psikolog-price">
+                                    @if ($tarifTerpilih !== null)
+                                        {{ $tarifTerpilih->diskon_diterapkan ? 'Tarif Mahasiswa' : 'Tarif Normal' }}{{ $pilihanTarif->count() > 1 ? ' mulai dari:' : ':' }}
+                                        {{ $formatTarif($tarifTerpilih->tarif_tampil) }} / Sesi
+                                    @else
+                                        Tarif belum tersedia
+                                    @endif
+                                </p>
                             </div>
-                            <span class="psikolog-specialty">
-                                Trauma &amp; Self-Love
-                            </span>
-                            <p class="psikolog-price">
-                                Tarif Mahasiswa:
-                                Rp200.000 / Sesi
-                            </p>
-                        </div>
-                    </a>
-                    <a
-                        href="{{ route('psikolog-detail', ['id' => 2]) }}"
-                        class="psikolog-schedule-button"
-                    >
-                        Pilih Jadwal
-                    </a>
-                </article>
-                <article
-                    class="psikolog-card"
-                    data-search="nina safitri relationship burnout"
-                >
-                    <a
-                        href="{{ route('psikolog-detail', ['id' => 3]) }}"
-                        class="psikolog-card-top psikolog-detail-link"
-                    >
-                        <div class="psikolog-avatar placeholder">
-                            <img
-                                src="{{ asset('icons/psikolog3.svg') }}"
-                                alt="Ikon profil Nina Safitri"
-                            >
-                        </div>
-                        <div class="psikolog-card-info">
-                            <div class="psikolog-name-row">
-                                <h2 class="psikolog-name">
-                                    Nina Safitri, M.Psi
-                                </h2>
-                                <span class="psikolog-rating">
-                                    <img
-                                        src="{{ asset('icons/rating.svg') }}"
-                                        alt=""
-                                    >
-                                    5.0
-                                </span>
-                            </div>
-                            <span class="psikolog-specialty">
-                                Relationship &amp; Burnout
-                            </span>
-                            <p class="psikolog-price">
-                                Tarif Mahasiswa:
-                                Rp175.000 / Sesi
-                            </p>
-                        </div>
-                    </a>
-                    <a
-                        href="{{ route('psikolog-detail', ['id' => 3]) }}"
-                        class="psikolog-schedule-button"
-                    >
-                        Pilih Jadwal
-                    </a>
-                </article>
+                        </a>
+                        <a
+                            href="{{ route('psikolog-detail', ['id' => $psikolog->id]) }}"
+                            class="psikolog-schedule-button"
+                        >
+                            Pilih Jadwal
+                        </a>
+                    </article>
+                @endforeach
             </div>
             <p
                 id="psikolog-no-results"
                 class="psikolog-no-results"
-                hidden
+                @if ($daftarPsikolog->isNotEmpty()) hidden @endif
                 role="status"
             >
-                Tidak ada psikolog yang cocok
-                dengan pencarianmu.
+                Tidak ada psikolog yang cocok dengan jenis sesi atau pencarianmu.
             </p>
         </main>
         <nav
@@ -328,79 +296,36 @@
 @push('scripts')
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
-    const sessionButtons = document.querySelectorAll(
-        '.psikolog-session-type'
-    );
-    sessionButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-            sessionButtons.forEach(function (item) {
-                item.classList.remove('active');
-                item.setAttribute(
-                    'aria-pressed',
-                    'false'
-                );
-            });
-            button.classList.add('active');
-            button.setAttribute(
-                'aria-pressed',
-                'true'
-            );
-        });
-    });
-    const searchToggle = document.getElementById(
-        'psikolog-search-toggle'
-    );
-    const searchBox = document.getElementById(
-        'psikolog-search'
-    );
-    const searchInput = document.getElementById(
-        'psikolog-search-input'
-    );
-    const cards = document.querySelectorAll(
-        '.psikolog-card'
-    );
-    const noResults = document.getElementById(
-        'psikolog-no-results'
-    );
+    const searchToggle = document.getElementById('psikolog-search-toggle');
+    const searchForm = document.getElementById('psikolog-search');
+    const searchInput = document.getElementById('psikolog-search-input');
+    const selectedSession = document.getElementById('psikolog-selected-session');
+    const sessionButtons = document.querySelectorAll('.psikolog-session-type');
+    const initialKeyword = searchInput.value.trim();
     searchToggle.addEventListener('click', function () {
-        const isOpening = searchBox.hidden;
-        searchBox.hidden = !isOpening;
-        searchToggle.setAttribute(
-            'aria-expanded',
-            String(isOpening)
-        );
+        const isOpening = searchForm.hidden;
+        searchForm.hidden = !isOpening;
+        searchToggle.setAttribute('aria-expanded', String(isOpening));
         if (isOpening) {
             searchInput.focus();
         } else {
             searchInput.value = '';
-            filterPsychologists();
+            if (initialKeyword !== '') {
+                searchForm.requestSubmit();
+            }
         }
     });
-    function filterPsychologists() {
-        const keyword = searchInput.value
-            .toLowerCase()
-            .trim();
-        let visibleCount = 0;
-        cards.forEach(function (card) {
-            const searchableText =
-                card.dataset.search || '';
-            const matches =
-                searchableText.includes(keyword);
-            card.hidden = !matches;
-            if (matches) {
-                visibleCount++;
-            }
+    sessionButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            selectedSession.value = button.dataset.session;
+            searchForm.requestSubmit();
         });
-        noResults.hidden = visibleCount > 0;
-    }
-    searchInput.addEventListener(
-        'input',
-        filterPsychologists
-    );
+    });
+    searchForm.addEventListener('submit', function () {
+        searchInput.value = searchInput.value.trim();
+    });
 });
-
 </script>
 
 @endpush

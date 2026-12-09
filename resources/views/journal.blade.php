@@ -26,7 +26,8 @@
                         Prompt Hari Ini
                     </h2>
                     <p class="journal-prompt-text">
-                        {{ $promptText }}
+                        Apa satu hal kecil yang paling
+                        menguras energimu hari ini?
                     </p>
                 </div>
             </div>
@@ -92,7 +93,7 @@
                 aria-multiline="true"
                 data-empty="true"
                 data-placeholder="Tumpahkan seluruh isi pikiranmu di sini tanpa batas..."
-            >{!! $draft !!}</div>
+            ></div>
         </div>
         <div class="journal-bottom">
             <div class="journal-tools-row">
@@ -168,9 +169,7 @@
             </div>
             <a
                 href="{{ route('journal-summary') }}"
-                id="journal-save-button"
                 class="journal-save-button"
-                role="button"
             >
                 <span>Simpan Refleksi</span>
                 <img
@@ -269,28 +268,9 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('journal-file-input');
     const attachmentStatus =
         document.getElementById('journal-attachment-status');
-    const DRAFT_URL = "{{ route('journal.draft') }}";
-    const STORE_URL = "{{ route('journal.store') }}";
-    const CSRF_TOKEN = document
-        .querySelector('meta[name="csrf-token"]')
-        .getAttribute('content');
+    const DRAFT_KEY = 'ceritakita.journal.draft.v1';
+    const ENTRIES_KEY = 'ceritakita.journal.entries.v1';
     let draftTimer = null;
-    let isSaving = false;
-    let latestDraftRequest = 0;
-    function postJSON(url, payload, keepalive) {
-        return fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': CSRF_TOKEN,
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            credentials: 'same-origin',
-            keepalive: Boolean(keepalive),
-            body: JSON.stringify(payload)
-        });
-    }
     function sanitizeHTML(html) {
         const template = document.createElement('template');
         template.innerHTML = html;
@@ -350,37 +330,35 @@ document.addEventListener('DOMContentLoaded', function () {
         editor.dataset.empty =
             getJournalText() === '' ? 'true' : 'false';
     }
-    function saveDraft(keepalive) {
-        const requestId = ++latestDraftRequest;
-        const konten = getJournalText() === ''
-            ? ''
-            : sanitizeHTML(editor.innerHTML);
-        return postJSON(DRAFT_URL, { konten: konten }, keepalive)
-            .then(function (response) {
-                if (requestId !== latestDraftRequest) {
-                    return;
-                }
-                draftStatus.textContent = response.ok
-                    ? 'Draft tersimpan otomatis'
-                    : 'Draft gagal disimpan';
-            })
-            .catch(function () {
-                if (requestId === latestDraftRequest) {
-                    draftStatus.textContent =
-                        'Draft gagal disimpan';
-                }
-            });
+    function saveDraft() {
+        try {
+            const html = sanitizeHTML(editor.innerHTML);
+            if (getJournalText() === '') {
+                localStorage.removeItem(DRAFT_KEY);
+            } else {
+                localStorage.setItem(DRAFT_KEY, html);
+            }
+            draftStatus.textContent =
+                'Draft tersimpan otomatis';
+        } catch (error) {
+            draftStatus.textContent =
+                'Draft gagal disimpan';
+        }
     }
     function queueDraftSave() {
         clearTimeout(draftTimer);
         draftStatus.textContent = 'Menyimpan draft...';
-        draftTimer = setTimeout(function () {
-            draftTimer = null;
-            saveDraft(false);
-        }, 700);
+        draftTimer = setTimeout(saveDraft, 500);
     }
-    if (getJournalText() !== '') {
-        draftStatus.textContent = 'Draft dipulihkan';
+    try {
+        const savedDraft = localStorage.getItem(DRAFT_KEY);
+        if (savedDraft) {
+            editor.innerHTML = sanitizeHTML(savedDraft);
+            draftStatus.textContent = 'Draft dipulihkan';
+        }
+    } catch (error) {
+        draftStatus.textContent =
+            'Penyimpanan lokal tidak tersedia';
     }
     updateEditor();
     editor.addEventListener('input', function () {
@@ -446,66 +424,49 @@ document.addEventListener('DOMContentLoaded', function () {
             'Gambar dipilih: ' + file.name +
             ' (belum diunggah atau disimpan)';
     });
-    saveButton.addEventListener('click', function (event) {
-        event.preventDefault();
-        if (isSaving) {
-            return;
-        }
-        if (!getJournalText()) {
+    saveButton.addEventListener('click', function () {
+        const text = getJournalText();
+        if (!text) {
             saveFeedback.textContent =
                 'Tulis refleksimu terlebih dahulu.';
             editor.focus();
             return;
         }
-        isSaving = true;
-        clearTimeout(draftTimer);
-        latestDraftRequest++;
-        saveButton.setAttribute('aria-disabled', 'true');
-        saveFeedback.textContent = 'Menyimpan refleksi...';
-        postJSON(STORE_URL, {
-            konten: sanitizeHTML(editor.innerHTML)
-        })
-            .then(function (response) {
-                return response.json()
-                    .catch(function () { return {}; })
-                    .then(function (body) {
-                        return { response: response, body: body };
-                    });
-            })
-            .then(function (result) {
-                if (result.response.ok) {
-                    saveFeedback.textContent =
-                        'Refleksi berhasil disimpan.';
-                    draftStatus.textContent =
-                        'Draft tersimpan otomatis';
-                    window.location.assign(
-                        result.body.redirect || saveButton.href
-                    );
-                    return;
-                }
-                const errors = result.body.errors || {};
-                saveFeedback.textContent =
-                    (errors.konten && errors.konten[0]) ||
-                    (result.response.status === 401
-                        ? 'Sesi berakhir. Silakan login kembali.'
-                        : 'Gagal menyimpan refleksi. Coba lagi.');
-                isSaving = false;
-                saveButton.removeAttribute('aria-disabled');
-            })
-            .catch(function () {
-                saveFeedback.textContent =
-                    'Gagal menyimpan refleksi. Coba lagi.';
-                isSaving = false;
-                saveButton.removeAttribute('aria-disabled');
-            });
+        const entry = {
+            id: Date.now(),
+            created_at: new Date().toISOString(),
+            content: sanitizeHTML(editor.innerHTML),
+            text: text,
+            word_count: getWordCount()
+        };
+        try {
+            const savedEntries = JSON.parse(
+                localStorage.getItem(ENTRIES_KEY) || '[]'
+            );
+            const entries = Array.isArray(savedEntries)
+                ? savedEntries
+                : [];
+            entries.push(entry);
+            localStorage.setItem(
+                ENTRIES_KEY,
+                JSON.stringify(entries.slice(-100))
+            );
+            clearTimeout(draftTimer);
+            localStorage.removeItem(DRAFT_KEY);
+            editor.innerHTML = '';
+            updateEditor();
+            draftStatus.textContent =
+                'Draft tersimpan otomatis';
+            saveFeedback.textContent =
+                'Refleksi berhasil disimpan.';
+        } catch (error) {
+            saveFeedback.textContent =
+                'Gagal menyimpan refleksi. Coba lagi.';
+        }
     });
     window.addEventListener('pagehide', function () {
-        if (isSaving || draftTimer === null) {
-            return;
-        }
         clearTimeout(draftTimer);
-        draftTimer = null;
-        saveDraft(true);
+        saveDraft();
     });
 });
 </script>

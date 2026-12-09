@@ -70,8 +70,7 @@
                     aria-valuemax="4"
                     aria-valuenow="1"
                 >
-                    <div class="psikolog-progress-fill">
-                    </div>
+                    <div class="psikolog-progress-fill"></div>
                 </div>
             </div>
             <div
@@ -129,11 +128,14 @@
                     class="psikolog-card"
                     data-search="rizky amalia anxiety academic stress"
                 >
-                    <div class="psikolog-card-top">
+                    <a
+                        href="{{ route('psikolog-detail', ['id' => 1]) }}"
+                        class="psikolog-card-top psikolog-detail-link"
+                    >
                         <div class="psikolog-avatar">
                             <img
                                 src="{{ asset('images/psikolog1.png') }}"
-                                alt="Foto profil contoh Rizky Amalia"
+                                alt="Foto profil Rizky Amalia"
                             >
                         </div>
                         <div class="psikolog-card-info">
@@ -157,28 +159,26 @@
                                 Rp150.000 / Sesi
                             </p>
                         </div>
-                    </div>
-                    <button
-                        type="button"
+                    </a>
+                    <a
+                        href="{{ route('psikolog-detail', ['id' => 1]) }}"
                         class="psikolog-schedule-button"
-                        data-name="Rizky Amalia"
                     >
                         Pilih Jadwal
-                    </button>
-                    <p
-                        class="psikolog-card-feedback"
-                        role="status"
-                    ></p>
+                    </a>
                 </article>
                 <article
                     class="psikolog-card"
                     data-search="aris setiawan trauma self love"
                 >
-                    <div class="psikolog-card-top">
+                    <a
+                        href="{{ route('psikolog-detail', ['id' => 2]) }}"
+                        class="psikolog-card-top psikolog-detail-link"
+                    >
                         <div class="psikolog-avatar placeholder">
                             <img
                                 src="{{ asset('icons/psikolog3.svg') }}"
-                                alt="Ikon profil psikolog"
+                                alt="Ikon profil Dr. Aris Setiawan"
                             >
                         </div>
                         <div class="psikolog-card-info">
@@ -202,28 +202,26 @@
                                 Rp200.000 / Sesi
                             </p>
                         </div>
-                    </div>
-                    <button
-                        type="button"
+                    </a>
+                    <a
+                        href="{{ route('psikolog-detail', ['id' => 2]) }}"
                         class="psikolog-schedule-button"
-                        data-name="Dr. Aris Setiawan"
                     >
                         Pilih Jadwal
-                    </button>
-                    <p
-                        class="psikolog-card-feedback"
-                        role="status"
-                    ></p>
+                    </a>
                 </article>
                 <article
                     class="psikolog-card"
                     data-search="nina safitri relationship burnout"
                 >
-                    <div class="psikolog-card-top">
+                    <a
+                        href="{{ route('psikolog-detail', ['id' => 3]) }}"
+                        class="psikolog-card-top psikolog-detail-link"
+                    >
                         <div class="psikolog-avatar placeholder">
                             <img
                                 src="{{ asset('icons/psikolog3.svg') }}"
-                                alt="Ikon profil psikolog"
+                                alt="Ikon profil Nina Safitri"
                             >
                         </div>
                         <div class="psikolog-card-info">
@@ -247,24 +245,20 @@
                                 Rp175.000 / Sesi
                             </p>
                         </div>
-                    </div>
-                    <button
-                        type="button"
+                    </a>
+                    <a
+                        href="{{ route('psikolog-detail', ['id' => 3]) }}"
                         class="psikolog-schedule-button"
-                        data-name="Nina Safitri"
                     >
                         Pilih Jadwal
-                    </button>
-                    <p
-                        class="psikolog-card-feedback"
-                        role="status"
-                    ></p>
+                    </a>
                 </article>
             </div>
             <p
                 id="psikolog-no-results"
                 class="psikolog-no-results"
                 hidden
+                role="status"
             >
                 Tidak ada psikolog yang cocok
                 dengan pencarianmu.
@@ -343,10 +337,16 @@ document.addEventListener('DOMContentLoaded', function () {
         button.addEventListener('click', function () {
             sessionButtons.forEach(function (item) {
                 item.classList.remove('active');
-                item.setAttribute('aria-pressed', 'false');
+                item.setAttribute(
+                    'aria-pressed',
+                    'false'
+                );
             });
             button.classList.add('active');
-            button.setAttribute('aria-pressed', 'true');
+            button.setAttribute(
+                'aria-pressed',
+                'true'
+            );
         });
     });
     const searchToggle = document.getElementById(
@@ -399,23 +399,6 @@ document.addEventListener('DOMContentLoaded', function () {
         'input',
         filterPsychologists
     );
-    const scheduleButtons = document.querySelectorAll(
-        '.psikolog-schedule-button'
-    );
-    scheduleButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-            const card = button.closest(
-                '.psikolog-card'
-            );
-            const feedback = card.querySelector(
-                '.psikolog-card-feedback'
-            );
-            feedback.textContent =
-                'Pemilihan jadwal ' +
-                button.dataset.name +
-                ' belum tersedia pada tahap testing.';
-        });
-    });
 });
 
 </script>

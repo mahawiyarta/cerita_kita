@@ -31,45 +31,25 @@
                 >
             </div>
             <div class="journal-summary-card">
-                @if ($entri === null)
-                    <p>
-                        Kamu belum punya entri jurnal.
-                        Tulis refleksimu lebih dulu, lalu ringkasannya
-                        akan muncul di sini.
-                    </p>
-                @else
-                    <p class="journal-summary-text">
-                        @if ($ringkasan !== null)
-                            {{ $ringkasan }}
-                        @else
-                            Ringkasan untuk entri ini belum tersedia.
-                        @endif
-                    </p>
-                    <p>
-                        @if ($moods->isEmpty())
-                            Mood: belum ada catatan mood pada tanggal ini.
-                        @else
-                            Mood:
-                            @foreach ($moods as $mood)
-                                <span class="journal-summary-mood-item">
-                                    <strong>{{ $mood->label }}</strong>
-                                    ({{ $mood->deskripsi }})
-                                </span>
-                            @endforeach
-                        @endif
-                    </p>
-                    <p>
-                        Dari entri jurnal terakhir ({{ $tanggalJurnal }}).
-                    </p>
-                @endif
+                <p>
+                    Kamu sering merasa kesulitan mengelola
+                    tekanan akademik dan cenderung menunda
+                    tugas ketika merasa kesulitan.
+                </p>
+                <p>
+                    Mood dominan: <strong>Cemas</strong>
+                </p>
+                <p>
+                    Dari entri jurnal terakhir.
+                </p>
             </div>
             <div class="journal-summary-actions">
-                <a
-                    href="{{ route('decision') }}"
-                    class="journal-summary-button"
-                >
-                    Decision &amp; Crisis Support
-                </a>
+            <a
+                href="{{ route('decision') }}"
+                class="journal-summary-button"
+            >
+                Decision &amp; Crisis Support
+            </a>
                 <a
                     href="{{ route('chat-option') }}"
                     class="journal-summary-button"

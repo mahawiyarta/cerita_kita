@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,6 +7,10 @@ use App\Http\Controllers\DecisionsController;
 use App\Http\Controllers\GeminiChatController;
 use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\RefleksiHarianController;
+
+// =====================================================
+// INTRO
+// =====================================================
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -30,7 +35,8 @@ Route::view('/home', 'home')->name('home');
 Route::view('/breathing-space', 'breathing-space')
     ->name('breathing-space');
 
-Route::view('/music', 'music')->name('music');
+Route::view('/music', 'music')
+    ->name('music');
 
 Route::view('/after-breathing', 'after-breathing')
     ->name('after-breathing');
@@ -42,38 +48,45 @@ Route::view('/chat-interface', 'chat-interface')
     ->name('chat-interface');
 
 // =====================================================
-// UC-4 JURNAL DAN REFLEKSI
+// UC-4 DAN UC-5.1
+// AUTENTIKASI WAJIB
 // =====================================================
 
 Route::middleware('auth')->group(function () {
 
-    // -------------------------------------------------
+    // =================================================
     // UC-4.1 JURNAL
-    // -------------------------------------------------
+    // =================================================
 
-    Route::get('/journal', [JurnalController::class, 'index'])
-        ->name('journal');
+    Route::get('/journal', [
+        JurnalController::class,
+        'index'
+    ])->name('journal');
 
-    Route::post('/journal', [JurnalController::class, 'simpanJurnal'])
+    Route::post('/journal', [
+        JurnalController::class,
+        'simpanJurnal'
+    ])
         ->middleware('throttle:20,1')
         ->name('journal.store');
 
-    Route::post('/journal/draft', [JurnalController::class, 'simpanDraft'])
+    Route::post('/journal/draft', [
+        JurnalController::class,
+        'simpanDraft'
+    ])
         ->middleware('throttle:120,1')
         ->name('journal.draft');
 
 
-    // -------------------------------------------------
+    // =================================================
     // UC-4.2 REFLEKSI HARIAN
-    // -------------------------------------------------
+    // =================================================
 
-    // Menampilkan kategori dan pertanyaan refleksi
     Route::get('/refleksi-harian', [
         RefleksiHarianController::class,
         'loadKategoriPertanyaan'
     ])->name('refleksi.form');
 
-    // Menyimpan jawaban refleksi
     Route::post('/refleksi-harian', [
         RefleksiHarianController::class,
         'simpanRefleksi'
@@ -81,37 +94,32 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:20,1')
         ->name('refleksi.simpan');
 
-    // Menampilkan halaman konfirmasi
     Route::get('/refleksi-harian/konfirmasi', [
         RefleksiHarianController::class,
         'tampilkanHalamanKonfirmasi'
     ])->name('refleksi.konfirmasi');
 
-    // Menampilkan rangkasan refleksi
     Route::get('/refleksi-harian/rangkasan', [
         RefleksiHarianController::class,
         'tampilkanHalamanRangkasan'
     ])->name('refleksi.rangkasan');
 
-
-    // -------------------------------------------------
-    // ROUTE LAMA
-    // -------------------------------------------------
-
+    // Ringkasan jurnal
     Route::get('/journal-summary', [
         RefleksiHarianController::class,
         'index'
     ])->name('journal-summary');
 
 
-    // -------------------------------------------------
+    // =================================================
     // UC-5.1 DECISION & CRISIS SUPPORT
-    // -------------------------------------------------
+    // =================================================
 
-    // Halaman pilih kategori Decision Support.
-    Route::view('/decision', 'decision')->name('decision');
+    // Halaman pilih kategori
+    Route::view('/decision', 'decision')
+        ->name('decision');
 
-    // Membuat sesi Decision Support.
+    // Membuat sesi Decision Support
     Route::post('/decisions', [
         DecisionsController::class,
         'startSession'
@@ -119,13 +127,13 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:20,1')
         ->name('decisions.start');
 
-    // Form Timbang Keputusan.
+    // Form Timbang Keputusan
     Route::get('/decision-summary', [
         DecisionsController::class,
         'tampilkanFormTimbangKeputusan'
     ])->name('decision-summary');
 
-    // Menyimpan opsi pertimbangan.
+    // Menyimpan opsi pertimbangan
     Route::post('/decision-summary', [
         DecisionsController::class,
         'simpanPertimbangan'
@@ -134,12 +142,14 @@ Route::middleware('auth')->group(function () {
         ->name('decision-summary.store');
 
 
-    // -------------------------------------------------
+    // =================================================
     // LOGOUT
-    // -------------------------------------------------
+    // =================================================
 
-    Route::post('/logout', [AuthController::class, 'destroy'])
-        ->name('logout');
+    Route::post('/logout', [
+        AuthController::class,
+        'destroy'
+    ])->name('logout');
 
 });
 
@@ -150,9 +160,101 @@ Route::middleware('auth')->group(function () {
 Route::view('/action-plan', 'action-plan')
     ->name('action-plan');
 
-Route::view('/psikolog', 'psikolog')->name('psikolog');
+Route::view('/psikolog', 'psikolog')
+    ->name('psikolog');
 
-Route::view('/profile', 'profile')->name('profile');
+Route::view('/profile', 'profile')
+    ->name('profile');
+
+// =====================================================
+// DETAIL PSIKOLOG
+// Dipertahankan dari branch main
+// =====================================================
+
+Route::get('/psikolog/{id}', function ($id) {
+
+    $psychologists = [
+
+        1 => [
+            'name' => 'Rizky Amalia, M.Psi',
+            'image' => 'images/psikolog1.png',
+            'rating' => '4.9',
+            'reviews' => 120,
+            'specialty' => 'Anxiety & Academic Stress',
+            'experience' => 6,
+            'language' => 'Indonesia',
+            'sessions' => '424+',
+            'specializations' => [
+                'Kecemasan',
+                'Stres',
+                'Burnout',
+                'Self-esteem',
+                'Overthinking',
+                'Mood',
+            ],
+            'about' => 'Saya percaya setiap cerita berharga dan setiap langkah kecil berarti. Saya siap mendampingi kamu dengan empati dan ruang yang aman.',
+            'method' => 'CBT, Personal-Centered',
+            'location' => 'Surabaya',
+            'session_type' => 'Offline',
+        ],
+
+        2 => [
+            'name' => 'Dr. Aris Setiawan',
+            'image' => 'icons/psikolog3.svg',
+            'rating' => '4.8',
+            'reviews' => 98,
+            'specialty' => 'Trauma & Self-Love',
+            'experience' => 8,
+            'language' => 'Indonesia',
+            'sessions' => '350+',
+            'specializations' => [
+                'Trauma',
+                'Self-love',
+                'Kecemasan',
+                'Stres',
+                'Self-esteem',
+                'Mood',
+            ],
+            'about' => 'Saya siap mendampingi kamu dalam memahami pengalaman, mengenali emosi, dan membangun hubungan yang lebih baik dengan diri sendiri.',
+            'method' => 'CBT, Mindfulness',
+            'location' => 'Surabaya',
+            'session_type' => 'Online',
+        ],
+
+        3 => [
+            'name' => 'Nina Safitri, M.Psi',
+            'image' => 'icons/psikolog3.svg',
+            'rating' => '5.0',
+            'reviews' => 85,
+            'specialty' => 'Relationship & Burnout',
+            'experience' => 5,
+            'language' => 'Indonesia',
+            'sessions' => '280+',
+            'specializations' => [
+                'Relationship',
+                'Burnout',
+                'Stres',
+                'Kecemasan',
+                'Overthinking',
+                'Mood',
+            ],
+            'about' => 'Saya ingin menyediakan ruang yang nyaman bagi kamu untuk bercerita, memahami perasaan, dan menemukan langkah yang sesuai dengan kebutuhanmu.',
+            'method' => 'CBT, Person-Centered',
+            'location' => 'Surabaya',
+            'session_type' => 'Hybrid',
+        ],
+
+    ];
+
+    abort_unless(isset($psychologists[$id]), 404);
+
+    return view('psikolog-detail', [
+        'psychologist' => $psychologists[$id],
+        'psychologistId' => $id,
+    ]);
+
+})->whereNumber('id')->name('psikolog-detail');
+
 
 // =====================================================
 // GEMINI CHAT

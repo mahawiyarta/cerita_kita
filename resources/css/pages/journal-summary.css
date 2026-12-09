@@ -1,3 +1,4 @@
+/* Dikerjakan oleh: fachry2005 */
 .journal-summary-page {
     min-height: 100vh;
     background: #f6f7f4;
@@ -67,6 +68,12 @@
 }
 .journal-summary-card p:last-child {
     margin-bottom: 0;
+}
+.journal-summary-card .journal-summary-text {
+    white-space: pre-line;
+}
+.journal-summary-mood-item {
+    display: block;
 }
 .journal-summary-actions {
     display: flex;

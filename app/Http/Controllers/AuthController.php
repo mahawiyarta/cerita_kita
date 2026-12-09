@@ -8,43 +8,41 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function login(Request $request): RedirectResponse
+    /**
+     * Memproses login pengguna.
+     */
+    public function store(Request $request): RedirectResponse
     {
-        $data = $this->validate($request);
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
 
-        if (! Auth::attempt($data)) {
+        if (! Auth::attempt($credentials)) {
             return back()
-                ->withErrors(['email' => 'Email atau kata sandi salah.'])
+                ->withErrors([
+                    'email' => 'Email atau password tidak sesuai.',
+                ])
                 ->onlyInput('email');
         }
 
+        // Memperbarui session ID setelah login.
         $request->session()->regenerate();
-        $request->session()->forget('is_anonymous');
 
-        return Auth::user()->peran === 'psikolog'
-            ? redirect()->route('psikolog.dashboard')
-            : redirect()->route('home');
+        return redirect()->intended(route('home'));
     }
 
-    public function loginAnonymous(): RedirectResponse
-    {
-        $this->markAnonymous();
-
-        return redirect()->route('home');
-    }
-
-    private function validate(Request $request): array
-    {
-        return $request->validate([
-            'email' => ['required', 'email', 'max:254'],
-            'password' => ['required', 'string'],
-        ]);
-    }
-
-    private function markAnonymous(): void
+    /**
+     * Mengakhiri sesi login pengguna.
+     */
+    public function destroy(Request $request): RedirectResponse
     {
         Auth::logout();
-        session()->regenerate();
-        session(['is_anonymous' => true]);
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }
+

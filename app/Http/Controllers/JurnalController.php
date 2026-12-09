@@ -4,6 +4,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DraftJurnal;
+use App\Models\EntriJurnal;
+use App\Models\PromptJurnal;
 use Carbon\CarbonImmutable;
 use DOMDocument;
 use DOMElement;
@@ -25,7 +28,8 @@ class JurnalController extends Controller
 
     private const MAX_LENGTH = 50000;
 
-    private const EMPTY_MESSAGE = 'Tulis refleksimu terlebih dahulu.';
+    private const EMPTY_MESSAGE =
+        'Tulis refleksimu terlebih dahulu.';
 
     private const ALLOWED_TAGS = [
         'b', 'strong', 'i', 'em', 'ul', 'ol', 'li', 'br', 'div', 'p',
@@ -39,74 +43,111 @@ class JurnalController extends Controller
 
     /**
      * Menampilkan halaman jurnal.
-     * Langkah 3-4 pada Sequence Diagram.
+     * Sequence Diagram: index()
      */
     public function index(): View
     {
         $akunId = $this->akunId();
         $tanggal = $this->today();
 
-        // Langkah 4a: mengambil data jurnal yang sudah ada.
-        $entri = $this->entriPadaTanggal($akunId, $tanggal);
+        // Mengambil data jurnal eksisting.
+        $entri = EntriJurnal::ambilDataEksisting(
+            $akunId,
+            $tanggal
+        );
 
-        // Mengambil draft yang mungkin pernah disimpan.
-        $draft = $this->draftPadaTanggal($akunId, $tanggal);
+        // Mengambil draft yang pernah disimpan.
+        $draft = $this->draftPadaTanggal(
+            $akunId,
+            $tanggal
+        );
 
-        // Draft memiliki prioritas agar perubahan terakhir tidak hilang.
-        $konten = $draft?->konten
-            ?? $entri?->konten
-            ?? '';
+        if ($entri !== null) {
+            $dataJurnal = [
+                'judul' => $entri->judul,
+                'konten' => $entri->konten,
+            ];
+        } else {
+            // Percabangan: data jurnal baru.
+            $dataJurnal = $this->siapkanDataJurnalBaru(
+                $tanggal
+            );
+        }
 
-        $judul = $draft && trim((string) $draft->judul) !== ''
-            ? $draft->judul
-            : ($entri?->judul ?? $this->judul($tanggal));
+        // Draft terbaru diprioritaskan.
+        if ($draft !== null) {
+            if (trim((string) $draft->judul) !== '') {
+                $dataJurnal['judul'] = $draft->judul;
+            }
 
-        // Langkah 4b: jika belum ada data, siapkan jurnal baru.
+            if ($draft->konten !== null) {
+                $dataJurnal['konten'] = $draft->konten;
+            }
+        }
+
+        $prompt = $this->promptFor($tanggal);
+
+        return $this->tampilkanHalamanJurnal(
+            $prompt?->teks ?? self::DEFAULT_PROMPT,
+            $dataJurnal,
+            $tanggal
+        );
+    }
+
+    /**
+     * Menyiapkan data jurnal baru.
+     * Sequence Diagram: siapkanDataJurnalBaru()
+     */
+    private function siapkanDataJurnalBaru(
+        string $tanggal
+    ): array {
+        return [
+            'judul' => $this->judul($tanggal),
+            'konten' => '',
+        ];
+    }
+
+    /**
+     * Menampilkan View halaman jurnal.
+     * Sequence Diagram: tampilkanHalamanJurnal()
+     */
+    private function tampilkanHalamanJurnal(
+        string $promptText,
+        array $dataJurnal,
+        string $tanggal
+    ): View {
         return view('journal', [
-            'promptText' => $this->promptFor($tanggal)?->teks
-                ?? self::DEFAULT_PROMPT,
-            'draft' => $this->sanitizeHtml((string) $konten),
-            'judulJurnal' => $judul,
+            'promptText' => $promptText,
+            'draft' => $this->sanitizeHtml(
+                (string) $dataJurnal['konten']
+            ),
+            'judulJurnal' => $dataJurnal['judul'],
             'tanggalJurnal' => $tanggal,
         ]);
     }
 
     /**
-     * Mengambil jurnal pengguna pada tanggal tertentu.
-     */
-    private function entriPadaTanggal(
-        int $akunId,
-        string $tanggal
-    ): ?object {
-        return DB::table('entri_jurnal')
-            ->where('akun_id', $akunId)
-            ->where('tanggal', $tanggal)
-            ->orderByDesc('updated_at')
-            ->orderByDesc('id')
-            ->first(['id', 'judul', 'konten']);
-    }
-
-    /**
-     * Mengambil draft pengguna pada tanggal tertentu.
+     * Mengambil draft jurnal berdasarkan akun dan tanggal.
      */
     private function draftPadaTanggal(
         int $akunId,
         string $tanggal
-    ): ?object {
-        return DB::table('draft_jurnal')
+    ): ?DraftJurnal {
+        return DraftJurnal::query()
             ->where('akun_id', $akunId)
-            ->where('tanggal', $tanggal)
+            ->whereDate('tanggal', $tanggal)
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
-            ->first(['id', 'judul', 'konten']);
+            ->first();
     }
 
     /**
      * Menyimpan draft jurnal.
-     * Langkah 6-8 pada Sequence Diagram.
+     * Sequence Diagram: simpanDraft(judul, konten, tanggal)
      */
-    public function saveDraft(Request $request): JsonResponse
-    {
+    public function simpanDraft(
+        Request $request
+    ): JsonResponse {
         $data = $request->validate([
             'judul' => ['nullable', 'string', 'max:150'],
             'konten' => [
@@ -122,18 +163,25 @@ class JurnalController extends Controller
         ]);
 
         $akunId = $this->akunId();
+
         $tanggal = $data['tanggal'] ?? $this->today();
 
-        $judul = trim((string) ($data['judul'] ?? ''));
-        $judul = $judul !== '' ? $judul : null;
+        $judulInput = trim(
+            (string) ($data['judul'] ?? '')
+        );
 
-        $konten = $this->sanitizeHtml($data['konten'] ?? '');
+        $konten = $this->sanitizeHtml(
+            $data['konten'] ?? ''
+        );
 
-        // Hapus draft apabila judul dan konten sama-sama kosong.
-        if ($judul === null && $this->plainText($konten) === '') {
-            DB::table('draft_jurnal')
+        // Hapus draft apabila tidak ada judul maupun konten.
+        if (
+            $judulInput === ''
+            && $this->plainText($konten) === ''
+        ) {
+            DraftJurnal::query()
                 ->where('akun_id', $akunId)
-                ->where('tanggal', $tanggal)
+                ->whereDate('tanggal', $tanggal)
                 ->delete();
 
             return response()->json([
@@ -141,31 +189,23 @@ class JurnalController extends Controller
             ]);
         }
 
+        $judul = $judulInput !== ''
+            ? $judulInput
+            : $this->judul($tanggal);
+
         DB::transaction(function () use (
             $akunId,
-            $tanggal,
             $judul,
-            $konten
+            $konten,
+            $tanggal
         ) {
-            $draft = $this->draftPadaTanggal($akunId, $tanggal);
-
-            if ($draft) {
-                DB::table('draft_jurnal')
-                    ->where('id', $draft->id)
-                    ->update([
-                        'judul' => $judul,
-                        'konten' => $konten,
-                        'updated_at' => now(),
-                    ]);
-            } else {
-                DB::table('draft_jurnal')->insert([
-                    'akun_id' => $akunId,
-                    'tanggal' => $tanggal,
-                    'judul' => $judul,
-                    'konten' => $konten,
-                    'updated_at' => now(),
-                ]);
-            }
+            // Operasi penyimpanan melalui Model DraftJurnal.
+            DraftJurnal::simpanDraft(
+                $akunId,
+                $judul,
+                $konten,
+                $tanggal
+            );
         });
 
         return response()->json([
@@ -176,10 +216,11 @@ class JurnalController extends Controller
 
     /**
      * Menyimpan jurnal.
-     * Langkah 10-11 pada Sequence Diagram.
+     * Sequence Diagram: simpanJurnal(judul, konten, tanggal)
      */
-    public function store(Request $request): JsonResponse
-    {
+    public function simpanJurnal(
+        Request $request
+    ): JsonResponse {
         $data = $request->validate([
             'judul' => ['nullable', 'string', 'max:150'],
             'konten' => [
@@ -204,56 +245,39 @@ class JurnalController extends Controller
         }
 
         $akunId = $this->akunId();
+
         $tanggal = $data['tanggal'] ?? $this->today();
 
-        $judul = trim((string) ($data['judul'] ?? ''));
-        $judul = $judul !== '' ? $judul : $this->judul($tanggal);
+        $judulInput = trim(
+            (string) ($data['judul'] ?? '')
+        );
 
-        $promptId = $this->promptFor($tanggal)?->id ?? null;
+        $judul = $judulInput !== ''
+            ? $judulInput
+            : $this->judul($tanggal);
+
+        $prompt = $this->promptFor($tanggal);
 
         DB::transaction(function () use (
             $akunId,
-            $tanggal,
             $judul,
             $konten,
-            $promptId
+            $tanggal,
+            $prompt
         ) {
-            // Memeriksa apakah jurnal pada tanggal tersebut sudah ada.
-            $entri = DB::table('entri_jurnal')
-                ->where('akun_id', $akunId)
-                ->where('tanggal', $tanggal)
-                ->orderByDesc('updated_at')
-                ->orderByDesc('id')
-                ->lockForUpdate()
-                ->first(['id']);
+            // Operasi penyimpanan melalui Model EntriJurnal.
+            EntriJurnal::simpanData(
+                $akunId,
+                $judul,
+                $konten,
+                $tanggal,
+                $prompt?->id
+            );
 
-            if ($entri) {
-                // Perbarui jurnal yang sudah ada.
-                DB::table('entri_jurnal')
-                    ->where('id', $entri->id)
-                    ->update([
-                        'prompt_id' => $promptId,
-                        'judul' => $judul,
-                        'konten' => $konten,
-                        'updated_at' => now(),
-                    ]);
-            } else {
-                // Buat jurnal baru.
-                DB::table('entri_jurnal')->insert([
-                    'akun_id' => $akunId,
-                    'prompt_id' => $promptId,
-                    'tanggal' => $tanggal,
-                    'judul' => $judul,
-                    'konten' => $konten,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-
-            // Hapus draft setelah jurnal berhasil disimpan.
-            DB::table('draft_jurnal')
+            // Menghapus draft setelah jurnal berhasil disimpan.
+            DraftJurnal::query()
                 ->where('akun_id', $akunId)
-                ->where('tanggal', $tanggal)
+                ->whereDate('tanggal', $tanggal)
                 ->delete();
         });
 
@@ -261,6 +285,17 @@ class JurnalController extends Controller
             'status' => 'tersimpan',
             'redirect' => route('journal-summary'),
         ], 201);
+    }
+
+    /**
+     * Mengambil prompt jurnal berdasarkan tanggal.
+     */
+    private function promptFor(
+        string $tanggal
+    ): ?PromptJurnal {
+        return PromptJurnal::query()
+            ->whereDate('tanggal', $tanggal)
+            ->first(['id', 'teks']);
     }
 
     private function akunId(): int
@@ -273,13 +308,6 @@ class JurnalController extends Controller
     private function today(): string
     {
         return now(self::TIMEZONE)->toDateString();
-    }
-
-    private function promptFor(string $tanggal): ?object
-    {
-        return DB::table('prompt_jurnal')
-            ->where('tanggal', $tanggal)
-            ->first(['id', 'teks']);
     }
 
     private function judul(string $tanggal): string
@@ -298,7 +326,11 @@ class JurnalController extends Controller
         );
 
         return trim(
-            preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? ''
+            preg_replace(
+                '/[\s\x{00A0}]+/u',
+                ' ',
+                $text
+            ) ?? ''
         );
     }
 

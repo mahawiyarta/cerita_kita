@@ -1,9 +1,12 @@
 <?php
 
-// Dikerjakan oleh: Fachry Fariska Ilham 
+// Dikerjakan oleh: Fachry Fariska Ilham
 
 namespace App\Http\Controllers;
 
+use App\Models\RefleksiHarian;
+use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -12,6 +15,10 @@ use Illuminate\Support\Facades\DB;
 
 class RefleksiHarianController extends Controller
 {
+    // =====================================================
+    // UC-4.1 JOURNAL SUMMARY
+    // =====================================================
+
     public function index(): View
     {
         $akunId = $this->akunId();
@@ -28,6 +35,146 @@ class RefleksiHarianController extends Controller
                 : collect(),
         ]);
     }
+
+    // =====================================================
+    // UC-4.2 REFLEKSI HARIAN
+    // =====================================================
+
+    /**
+     * Menampilkan kategori dan daftar pertanyaan refleksi.
+     */
+    public function loadKategoriPertanyaan(): View
+    {
+        $daftarPertanyaan = RefleksiHarian::ambilDaftarPertanyaan();
+
+        return view('refleksi-harian', compact('daftarPertanyaan'));
+    }
+
+    /**
+     * Menyimpan jawaban refleksi harian.
+     */
+    public function simpanRefleksi(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'kategori' => ['required', 'string'],
+            'jawaban' => ['required', 'array', 'min:1'],
+        ]);
+
+        $daftarPertanyaan = RefleksiHarian::ambilDaftarPertanyaan();
+
+        $kategori = collect($daftarPertanyaan)
+            ->firstWhere('kategori', $data['kategori']);
+
+        if (!$kategori) {
+            return $this->tampilkanPesanError(
+                'Kategori refleksi tidak ditemukan.'
+            );
+        }
+
+        $idPertanyaanValid = collect($kategori['pertanyaan'] ?? [])
+            ->pluck('id')
+            ->all();
+
+        $jawaban = array_intersect_key(
+            $data['jawaban'],
+            array_flip($idPertanyaanValid)
+        );
+
+        if (empty($jawaban)) {
+            return $this->tampilkanPesanError(
+                'Silakan isi minimal satu jawaban refleksi.'
+            );
+        }
+
+        try {
+            RefleksiHarian::simpanDataRefleksi(
+                $this->akunId(),
+                now()->toDateString(),
+                [
+                    'kategori' => $data['kategori'],
+                    'jawaban' => $jawaban,
+                ]
+            );
+
+            return redirect()->route('refleksi.konfirmasi');
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $this->tampilkanPesanError(
+                'Gagal menyimpan refleksi. Silakan coba kembali.'
+            );
+        }
+    }
+
+    /**
+     * Menampilkan halaman konfirmasi setelah penyimpanan.
+     */
+    public function tampilkanHalamanKonfirmasi(): View|RedirectResponse
+    {
+        $refleksi = RefleksiHarian::ambilDataRangkasan(
+            $this->akunId(),
+            now()->toDateString()
+        );
+
+        if (!$refleksi) {
+            return $this->tampilkanPesanError(
+                'Data refleksi belum tersedia.'
+            );
+        }
+
+        return view('refleksi-konfirmasi', compact('refleksi'));
+    }
+
+    /**
+     * Menampilkan pesan error kepada pengguna.
+     */
+    public function tampilkanPesanError(
+        string $pesan = 'Terjadi kesalahan saat memproses refleksi.'
+    ): RedirectResponse {
+        return redirect()
+            ->route('refleksi.form')
+            ->withErrors(['refleksi' => $pesan]);
+    }
+
+    /**
+     * Menampilkan rangkasan jawaban refleksi.
+     */
+    public function tampilkanHalamanRangkasan(): View|RedirectResponse
+    {
+        $refleksi = RefleksiHarian::ambilDataRangkasan(
+            $this->akunId(),
+            now()->toDateString()
+        );
+
+        if (!$refleksi) {
+            return $this->tampilkanPesanError(
+                'Data rangkasan refleksi belum tersedia.'
+            );
+        }
+
+        $kategori = collect(RefleksiHarian::ambilDaftarPertanyaan())
+            ->firstWhere('kategori', $refleksi['kategori']);
+
+        $rangkasan = collect($kategori['pertanyaan'] ?? [])
+            ->map(function ($pertanyaan) use ($refleksi) {
+                return [
+                    'pertanyaan' => $pertanyaan['teks'] ?? $pertanyaan['id'],
+                    'jawaban' => $refleksi['jawaban'][$pertanyaan['id']] ?? '-',
+                ];
+            })
+            ->values()
+            ->all();
+
+        return view(
+            'rangkasan-refleksi',
+            compact('refleksi', 'rangkasan')
+        );
+    }
+
+    // =====================================================
+    // HELPER UC-4.1
+    // =====================================================
 
     private function akunId(): int
     {

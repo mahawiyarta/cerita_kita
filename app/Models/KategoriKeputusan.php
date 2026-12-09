@@ -32,6 +32,17 @@ class KategoriKeputusan extends Model
             ->get(['id', 'nama', 'deskripsi']);
     }
 
+    /**
+     * Mencari kategori berdasarkan id.
+     * Sesuai operasi findById(kategoriId) pada Sequence Diagram UC-5.2.
+     */
+    public static function findById(int $kategoriId): ?self
+    {
+        return static::query()
+            ->whereKey($kategoriId)
+            ->first(['id', 'nama', 'deskripsi']);
+    }
+
     public function sesiDecisionSupport(): HasMany
     {
         return $this->hasMany(

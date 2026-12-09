@@ -44,6 +44,17 @@ class SesiDecisionSupport extends Model
     }
 
     /**
+     * Mencari sesi berdasarkan id.
+     * Sesuai operasi findById(id) pada Sequence Diagram UC-5.2.
+     */
+    public static function findById(int $sesiId): ?self
+    {
+        return static::query()
+            ->whereKey($sesiId)
+            ->first();
+    }
+
+    /**
      * Mencari sesi milik pengguna tertentu.
      */
     public static function cariMilikAkun(
@@ -79,6 +90,17 @@ class SesiDecisionSupport extends Model
             ->get();
     }
 
+    /**
+     * Mengambil rekomendasi langkah sesi secara berurutan.
+     * Dipakai pada Decision 4 (Rencana Tindakan).
+     */
+    public function daftarRekomendasi(): Collection
+    {
+        return $this->rekomendasiLangkah()
+            ->orderBy('urutan')
+            ->get();
+    }
+
     public function akun(): BelongsTo
     {
         return $this->belongsTo(
@@ -99,6 +121,14 @@ class SesiDecisionSupport extends Model
     {
         return $this->hasMany(
             OpsiPertimbangan::class,
+            'sesi_decision_id'
+        );
+    }
+
+    public function rekomendasiLangkah(): HasMany
+    {
+        return $this->hasMany(
+            RekomendasiLangkah::class,
             'sesi_decision_id'
         );
     }

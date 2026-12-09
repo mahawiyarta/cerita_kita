@@ -48,6 +48,9 @@
                     </a>
                 </div>
             @elseif ($mode === 'ringkasan')
+                <p class="decision-summary-step">
+                    Langkah 2 dari 3
+                </p>
                 <h2 class="decision-summary-title">
                     Ringkasan Pertimbangan
                 </h2>
@@ -60,72 +63,111 @@
                         {{ session('status') }}
                     </p>
                 @endif
-                <div class="decision-summary-list">
-                    @foreach ($opsi as $item)
-                        @php
-                            $poinKelebihan = preg_split(
-                                '/\r\n|\n|\r/',
-                                (string) $item->kelebihan
-                            ) ?: [];
-                            $poinKekurangan = preg_split(
-                                '/\r\n|\n|\r/',
-                                (string) $item->kekurangan
-                            ) ?: [];
-                        @endphp
-                        <article
-                            class="decision-summary-card"
-                            aria-labelledby="ringkasan-pilihan-{{ $item->urutan }}"
+                @if ($opsi->count() < 2)
+                    <p class="decision-summary-notice" role="status">
+                        Ringkasan belum lengkap. Isi dua pilihan
+                        pertimbangan terlebih dahulu.
+                    </p>
+                    <div class="decision-summary-actions">
+                        <a
+                            href="{{ route('decision-summary', ['sesi' => $sesi->id, 'edit' => 1]) }}"
+                            class="decision-summary-button"
                         >
-                            <p class="decision-summary-option-label">
-                                Pilihan {{ $item->urutan }}
-                            </p>
-                            <h3
-                                id="ringkasan-pilihan-{{ $item->urutan }}"
-                                class="decision-summary-option-title"
+                            Isi Pertimbangan
+                        </a>
+                    </div>
+                @else
+                    <div class="decision-summary-list">
+                        @foreach ($opsi as $item)
+                            @php
+                                $poinKelebihan = preg_split(
+                                    '/\r\n|\n|\r/',
+                                    (string) $item->kelebihan
+                                ) ?: [];
+                                $poinKekurangan = preg_split(
+                                    '/\r\n|\n|\r/',
+                                    (string) $item->kekurangan
+                                ) ?: [];
+                                $daftarKelebihan = array_values(
+                                    array_filter(
+                                        array_map('trim', $poinKelebihan),
+                                        fn (string $poin): bool => $poin !== ''
+                                    )
+                                );
+                                $daftarKekurangan = array_values(
+                                    array_filter(
+                                        array_map('trim', $poinKekurangan),
+                                        fn (string $poin): bool => $poin !== ''
+                                    )
+                                );
+                            @endphp
+                            <article
+                                class="decision-summary-card"
+                                aria-labelledby="ringkasan-pilihan-{{ $item->urutan }}"
                             >
-                                {{ $item->nama }}
-                            </h3>
-                            <div class="decision-summary-section">
-                                <h4
-                                    class="decision-summary-section-title positive"
+                                <p class="decision-summary-option-label">
+                                    Pilihan {{ $item->urutan }}
+                                </p>
+                                <h3
+                                    id="ringkasan-pilihan-{{ $item->urutan }}"
+                                    class="decision-summary-option-title"
                                 >
-                                    Kelebihan
-                                </h4>
-                                <ul class="decision-summary-points">
-                                    @foreach (array_filter(array_map('trim', $poinKelebihan)) as $poin)
-                                        <li>{{ $poin }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                            <div class="decision-summary-section">
-                                <h4
-                                    class="decision-summary-section-title negative"
-                                >
-                                    Kekurangan
-                                </h4>
-                                <ul class="decision-summary-points">
-                                    @foreach (array_filter(array_map('trim', $poinKekurangan)) as $poin)
-                                        <li>{{ $poin }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-                <div class="decision-summary-actions">
-                    <a
-                        href="{{ route('decision-summary', ['sesi' => $sesi->id, 'edit' => 1]) }}"
-                        class="decision-summary-button secondary"
-                    >
-                        Ubah
-                    </a>
-                    <a
-                        href="{{ route('action-plan', ['from' => 'summary']) }}"
-                        class="decision-summary-button"
-                    >
-                        Lanjut
-                    </a>
-                </div>
+                                    {{ $item->nama }}
+                                </h3>
+                                <div class="decision-summary-section">
+                                    <h4
+                                        class="decision-summary-section-title positive"
+                                    >
+                                        Kelebihan
+                                    </h4>
+                                    @if ($daftarKelebihan === [])
+                                        <p class="decision-summary-points">
+                                            Belum ada kelebihan yang ditulis.
+                                        </p>
+                                    @else
+                                        <ul class="decision-summary-points">
+                                            @foreach ($daftarKelebihan as $poin)
+                                                <li>{{ $poin }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </div>
+                                <div class="decision-summary-section">
+                                    <h4
+                                        class="decision-summary-section-title negative"
+                                    >
+                                        Kekurangan
+                                    </h4>
+                                    @if ($daftarKekurangan === [])
+                                        <p class="decision-summary-points">
+                                            Belum ada kekurangan yang ditulis.
+                                        </p>
+                                    @else
+                                        <ul class="decision-summary-points">
+                                            @foreach ($daftarKekurangan as $poin)
+                                                <li>{{ $poin }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                    <div class="decision-summary-actions">
+                        <a
+                            href="{{ route('action-plan', ['from' => 'summary', 'sesi' => $sesi->id]) }}"
+                            class="decision-summary-button"
+                        >
+                            Lanjut
+                        </a>
+                        <a
+                            href="{{ route('decision-summary', ['sesi' => $sesi->id, 'edit' => 1]) }}"
+                            class="decision-summary-edit-link"
+                        >
+                            Ubah pertimbangan
+                        </a>
+                    </div>
+                @endif
             @else
                 <h2 class="decision-summary-title">
                     Timbang Keputusan
@@ -135,36 +177,40 @@
                     beserta kelebihan dan kekurangannya.
                 </p>
                 @if ($daftarKategori->isEmpty())
-                    <p class="decision-summary-notice">
-                        Belum ada kategori keputusan pada database.
-                        Kamu tetap dapat menyimpan pertimbangan
-                        tanpa kategori.
+                    <p class="decision-summary-notice" role="status">
+                        Belum ada kategori keputusan pada database,
+                        sehingga pertimbangan belum dapat diproses.
+                        Hubungi pengelola atau coba lagi nanti.
                     </p>
                 @endif
-                @if ($errors->any())
-                    <div
-                        class="decision-summary-error-box"
-                        role="alert"
+                <div
+                    class="decision-summary-error-box"
+                    id="decision-summary-error-box"
+                    role="alert"
+                    @if ($errors->any())
+                    @else
+                        hidden
+                    @endif
+                >
+                    <p class="decision-summary-error-box-title">
+                        Pertimbangan belum dapat diproses.
+                    </p>
+                    <ul
+                        class="decision-summary-error-list"
+                        id="decision-summary-error-list"
                     >
-                        <p class="decision-summary-error-box-title">
-                            Pertimbangan belum dapat disimpan.
-                        </p>
-                        <p>
-                            Periksa kembali isian yang ditandai.
-                        </p>
-                    </div>
-                @endif
+                        @foreach ($errors->all() as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                </div>
                 <form
                     class="decision-summary-form"
                     method="POST"
-                    action="{{ route('decision-summary.store') }}"
+                    action="{{ route('decisions.options', ['id' => $sesi->id]) }}"
+                    novalidate
                 >
                     @csrf
-                    <input
-                        type="hidden"
-                        name="sesi_id"
-                        value="{{ $sesi->id }}"
-                    >
                     <div class="decision-summary-field">
                         <label
                             class="decision-summary-label"
@@ -176,9 +222,13 @@
                             class="decision-summary-select"
                             id="kategori_id"
                             name="kategori_id"
+                            required
                             @error('kategori_id') aria-invalid="true" aria-describedby="kategori_id_error" @enderror
+                            @if ($daftarKategori->isEmpty()) disabled @endif
                         >
-                            <option value="">Tanpa kategori</option>
+                            <option value="" disabled @selected(old('kategori_id', $sesi->kategori_id) === null || old('kategori_id', $sesi->kategori_id) === '')>
+                                Pilih kategori
+                            </option>
                             @foreach ($daftarKategori as $kategori)
                                 <option
                                     value="{{ $kategori->id }}"
@@ -301,8 +351,9 @@
                     <button
                         type="submit"
                         class="decision-summary-button"
+                        @if ($daftarKategori->isEmpty()) disabled @endif
                     >
-                        Simpan Pertimbangan
+                        Proses
                     </button>
                 </form>
             @endif
@@ -318,9 +369,6 @@
             const form = document.querySelector(
                 '.decision-summary-form'
             );
-            const statusBox = document.getElementById(
-                'decision-summary-status'
-            );
 
             if (!form) {
                 return;
@@ -332,32 +380,202 @@
             const defaultLabel = submitButton
                 ? submitButton.textContent.trim()
                 : '';
+            const statusBox = document.getElementById(
+                'decision-summary-status'
+            );
+            const errorBox = document.getElementById(
+                'decision-summary-error-box'
+            );
+            const errorList = document.getElementById(
+                'decision-summary-error-list'
+            );
 
-            form.addEventListener('submit', function () {
-                if (!form.checkValidity()) {
+            const fieldDariKey = function (key) {
+                const opsi = key.match(
+                    /^opsi\.(\d+)\.(nama|kelebihan|kekurangan)$/
+                );
+
+                if (opsi) {
+                    return document.getElementById(
+                        'opsi_' + opsi[1] + '_' + opsi[2]
+                    );
+                }
+
+                if (key === 'kategori_id') {
+                    return document.getElementById('kategori_id');
+                }
+
+                return null;
+            };
+
+            const sembunyikanKesalahan = function () {
+                if (errorBox) {
+                    errorBox.hidden = true;
+                }
+
+                if (errorList) {
+                    errorList.replaceChildren();
+                }
+
+                form.querySelectorAll('[aria-invalid="true"]')
+                    .forEach(function (field) {
+                        field.removeAttribute('aria-invalid');
+                    });
+            };
+
+            const tampilkanKesalahan = function (pesan, daftar) {
+                if (!errorBox || !errorList) {
                     return;
                 }
 
-                if (submitButton) {
-                    submitButton.disabled = true;
-                    submitButton.setAttribute('aria-busy', 'true');
-                    submitButton.textContent = 'Menyimpan…';
-                }
+                const messages = Array.isArray(daftar) && daftar.length
+                    ? daftar
+                    : [pesan];
 
-                if (statusBox) {
-                    statusBox.textContent =
-                        'Menyimpan pertimbangan, mohon tunggu.';
-                }
-            });
+                errorList.replaceChildren();
 
-            window.addEventListener('pageshow', function () {
+                messages.forEach(function (isi) {
+                    const item = document.createElement('li');
+                    item.textContent = isi;
+                    errorList.appendChild(item);
+                });
+
+                errorBox.hidden = false;
+            };
+
+            const setBusy = function (busy) {
                 if (!submitButton) {
                     return;
                 }
 
-                submitButton.disabled = false;
-                submitButton.removeAttribute('aria-busy');
-                submitButton.textContent = defaultLabel;
+                submitButton.disabled = busy;
+                submitButton.textContent = busy
+                    ? 'Memproses…'
+                    : defaultLabel;
+
+                if (busy) {
+                    submitButton.setAttribute('aria-busy', 'true');
+                } else {
+                    submitButton.removeAttribute('aria-busy');
+                }
+            };
+
+            form.addEventListener('submit', async function (event) {
+                event.preventDefault();
+
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                sembunyikanKesalahan();
+                setBusy(true);
+
+                if (statusBox) {
+                    statusBox.textContent =
+                        'Memproses pertimbangan, mohon tunggu.';
+                }
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: new FormData(form),
+                        credentials: 'same-origin',
+                    });
+
+                    if (response.redirected) {
+                        window.location.assign(response.url);
+                        return;
+                    }
+
+                    const contentType =
+                        response.headers.get('content-type') || '';
+                    const data = contentType.includes('application/json')
+                        ? await response.json()
+                        : null;
+
+                    if (response.ok && data && data.success) {
+                        if (statusBox) {
+                            statusBox.textContent =
+                                'Rekomendasi langkah berhasil disusun.';
+                        }
+
+                        window.location.assign(
+                            data.redirect || window.location.href
+                        );
+                        return;
+                    }
+
+                    if (response.status === 422 && data && data.errors) {
+                        const daftar = Object.values(data.errors)
+                            .flat()
+                            .filter(function (isi) {
+                                return typeof isi === 'string';
+                            });
+
+                        tampilkanKesalahan(
+                            'Kategori dan minimal dua opsi '
+                                + 'pertimbangan wajib diisi.',
+                            daftar
+                        );
+
+                        Object.keys(data.errors).forEach(function (key) {
+                            const field = fieldDariKey(key);
+
+                            if (field) {
+                                field.setAttribute('aria-invalid', 'true');
+                            }
+                        });
+
+                        const pertama = Object.keys(data.errors)
+                            .map(fieldDariKey)
+                            .find(function (field) {
+                                return field !== null;
+                            });
+
+                        if (pertama) {
+                            pertama.focus();
+                        }
+
+                        if (statusBox) {
+                            statusBox.textContent =
+                                'Pertimbangan belum dapat diproses.';
+                        }
+
+                        return;
+                    }
+
+                    tampilkanKesalahan(
+                        (data && (data.message || data.error))
+                            || 'Pertimbangan gagal diproses. '
+                                + 'Silakan coba lagi.'
+                    );
+
+                    if (statusBox) {
+                        statusBox.textContent =
+                            'Pertimbangan belum dapat diproses.';
+                    }
+                } catch (error) {
+                    tampilkanKesalahan(
+                        'Tidak dapat menghubungi server. '
+                            + 'Periksa koneksi lalu coba lagi.'
+                    );
+
+                    if (statusBox) {
+                        statusBox.textContent =
+                            'Pertimbangan belum dapat diproses.';
+                    }
+                } finally {
+                    setBusy(false);
+                }
+            });
+
+            window.addEventListener('pageshow', function () {
+                setBusy(false);
             });
         });
     </script>

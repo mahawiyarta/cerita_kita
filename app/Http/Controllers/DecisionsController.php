@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KategoriKeputusan;
 use App\Models\OpsiPertimbangan;
+use App\Models\RekomendasiLangkah;
 use App\Models\SesiDecisionSupport;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Throwable;
 
 class DecisionsController extends Controller
@@ -22,8 +24,8 @@ class DecisionsController extends Controller
     private const PESAN_GAGAL =
         'Sesi Decision Support gagal dibuat. Silakan coba lagi.';
 
-    private const PESAN_SIMPAN_GAGAL =
-        'Pertimbangan gagal disimpan. Silakan coba lagi.';
+    private const PESAN_REKOMENDASI_GAGAL =
+        'Rekomendasi langkah gagal dibuat. Silakan coba lagi.';
 
     /**
      * Membuat sesi Decision Support dan mengembalikan daftar kategori.
@@ -122,19 +124,22 @@ class DecisionsController extends Controller
     }
 
     /**
-     * Menyimpan opsi pertimbangan pada sesi Decision Support.
+     * Menyimpan opsi pertimbangan dan menyusun rekomendasi langkah.
+     * Sequence Diagram UC-5.2 Decision 3: saveOptions(request)
      */
-    public function simpanPertimbangan(
-        Request $request
-    ): RedirectResponse {
-        $validated = $request->validate([
-            'sesi_id' => ['required', 'integer'],
+    public function saveOptions(
+        Request $request,
+        int $id
+    ): JsonResponse|RedirectResponse {
+        $akunId = $this->akunId();
+
+        $validator = Validator::make($request->all(), [
             'kategori_id' => [
-                'nullable',
+                'required',
                 'integer',
                 'exists:kategori_keputusan,id',
             ],
-            'opsi' => ['required', 'array', 'size:2'],
+            'opsi' => ['required', 'array', 'min:2'],
             'opsi.*.nama' => [
                 'required',
                 'string',
@@ -151,45 +156,88 @@ class DecisionsController extends Controller
                 'max:5000',
             ],
         ], [
-            'opsi.size' => 'Isi dua pilihan yang sedang ditimbang.',
+            'kategori_id.required' => 'Kategori keputusan wajib dipilih.',
+            'kategori_id.exists' => 'Kategori keputusan tidak ditemukan.',
+            'opsi.required' => 'Minimal dua opsi pertimbangan harus diisi.',
+            'opsi.min' => 'Minimal dua opsi pertimbangan harus diisi.',
             'opsi.*.nama.required' => 'Nama pilihan wajib diisi.',
             'opsi.*.nama.max' => 'Nama pilihan terlalu panjang.',
             'opsi.*.kelebihan.required' => 'Kelebihan pilihan wajib diisi.',
             'opsi.*.kekurangan.required' => 'Kekurangan pilihan wajib diisi.',
-            'kategori_id.exists' => 'Kategori keputusan tidak ditemukan.',
         ]);
 
-        $akunId = $this->akunId();
+        // Operasi validasi(request).
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Kategori dan minimal dua opsi '
+                        .'pertimbangan wajib diisi.',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
 
-        $sesi = SesiDecisionSupport::cariMilikAkun(
-            $akunId,
-            (int) $validated['sesi_id']
+            return redirect()
+                ->route('decision-summary', [
+                    'sesi' => $id,
+                    'edit' => 1,
+                ])
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $validated = $validator->validated();
+
+        // Operasi findById(id).
+        $sesi = SesiDecisionSupport::findById((int) $id);
+
+        abort_if(
+            $sesi === null || (int) $sesi->akun_id !== $akunId,
+            404
         );
 
-        abort_if($sesi === null, 404);
+        // Operasi findById(kategoriId).
+        $kategori = KategoriKeputusan::findById(
+            (int) $validated['kategori_id']
+        );
 
-        $kategoriId = isset($validated['kategori_id'])
-            ? (int) $validated['kategori_id']
-            : null;
+        abort_if($kategori === null, 404);
 
         try {
-            DB::transaction(function () use (
+            $rekomendasi = DB::transaction(function () use (
                 $sesi,
-                $kategoriId,
+                $kategori,
                 $validated
             ) {
-                $sesi->kategori_id = $kategoriId;
+                // Operasi update(sesi, kategori).
+                $sesi->kategori_id = $kategori->id;
                 $sesi->save();
 
-                OpsiPertimbangan::simpanUntukSesi(
-                    (int) $sesi->id,
+                // Operasi createMany(sesi, dataOpsi).
+                $daftarOpsi = OpsiPertimbangan::createMany(
+                    $sesi,
                     $validated['opsi']
+                );
+
+                // Operasi generate(sesi, daftarOpsi).
+                return RekomendasiLangkah::generate(
+                    $sesi,
+                    $daftarOpsi
                 );
             });
         } catch (Throwable $e) {
-            Log::error('Gagal menyimpan pertimbangan.', [
+            Log::error('Gagal membuat rekomendasi langkah.', [
+                'sesi_id' => $sesi->id,
                 'message' => $e->getMessage(),
             ]);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => self::PESAN_REKOMENDASI_GAGAL,
+                    'message' => self::PESAN_REKOMENDASI_GAGAL,
+                ], 500);
+            }
 
             return redirect()
                 ->route('decision-summary', [
@@ -197,15 +245,81 @@ class DecisionsController extends Controller
                     'edit' => 1,
                 ])
                 ->withErrors([
-                    'opsi' => self::PESAN_SIMPAN_GAGAL,
+                    'rekomendasi' => self::PESAN_REKOMENDASI_GAGAL,
                 ]);
         }
 
+        $redirect = route('decision-summary', [
+            'sesi' => $sesi->id,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'sesi' => [
+                    'id' => $sesi->id,
+                    'kategori_id' => $sesi->kategori_id,
+                    'status' => $sesi->status,
+                ],
+                'rekomendasiLangkah' => $rekomendasi
+                    ->map(fn (RekomendasiLangkah $item): array => [
+                        'id' => $item->id,
+                        'urutan' => $item->urutan,
+                        'isi' => $item->isi,
+                    ])
+                    ->values(),
+                'redirect' => $redirect,
+            ], 200);
+        }
+
         return redirect()
-            ->route('decision-summary', [
-                'sesi' => $sesi->id,
-            ])
+            ->to($redirect)
             ->with('status', 'Pertimbangan berhasil disimpan.');
+    }
+
+    /**
+     * Menampilkan Rencana Tindakan (Decision 4).
+     *
+     * Sumber navigasi menentukan perilaku:
+     * - from=summary: menampilkan rekomendasi dari sesi Decision
+     *   Support milik pengguna yang sedang login.
+     * - from=decision: mempertahankan alur "Butuh Bantuan Sekarang"
+     *   yang sudah ada tanpa memuat rekomendasi sesi.
+     */
+    public function tampilkanRencanaTindakan(
+        Request $request
+    ): View|RedirectResponse {
+        $dariRingkasan = $request->query('from') === 'summary';
+
+        if (! $dariRingkasan) {
+            return view('action-plan', [
+                'dariRingkasan' => false,
+                'sesi' => null,
+                'rekomendasi' => collect(),
+            ]);
+        }
+
+        $sesiId = $request->query('sesi');
+
+        if (! is_numeric($sesiId)) {
+            return redirect()->route('decision-summary');
+        }
+
+        $akunId = $this->akunId();
+
+        // Operasi findById(id) dengan validasi kepemilikan sesi.
+        $sesi = SesiDecisionSupport::cariMilikAkun(
+            $akunId,
+            (int) $sesiId
+        );
+
+        abort_if($sesi === null, 404);
+
+        return view('action-plan', [
+            'dariRingkasan' => true,
+            'sesi' => $sesi,
+            'rekomendasi' => $sesi->daftarRekomendasi(),
+        ]);
     }
 
     /**

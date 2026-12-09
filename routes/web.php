@@ -133,13 +133,14 @@ Route::middleware('auth')->group(function () {
         'tampilkanFormTimbangKeputusan'
     ])->name('decision-summary');
 
-    // Menyimpan opsi pertimbangan
+    // Menyimpan opsi pertimbangan.
     Route::post('/decision-summary', [
         DecisionsController::class,
-        'simpanPertimbangan'
+        'saveOptions'
     ])
+        ->whereNumber('id')
         ->middleware('throttle:20,1')
-        ->name('decision-summary.store');
+        ->name('decisions.options');
 
 
     // =================================================
@@ -157,8 +158,10 @@ Route::middleware('auth')->group(function () {
 // HALAMAN LAINNYA
 // =====================================================
 
-Route::view('/action-plan', 'action-plan')
-    ->name('action-plan');
+Route::get('/action-plan', [
+    DecisionsController::class,
+    'tampilkanRencanaTindakan'
+])->name('action-plan');
 
 Route::view('/psikolog', 'psikolog')
     ->name('psikolog');

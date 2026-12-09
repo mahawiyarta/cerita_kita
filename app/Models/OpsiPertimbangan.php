@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 class OpsiPertimbangan extends Model
 {
@@ -32,29 +33,36 @@ class OpsiPertimbangan extends Model
 
     /**
      * Menyimpan daftar opsi pertimbangan sebuah sesi.
-     * Opsi lama diganti agar urutan tetap konsisten.
+     * Sesuai operasi createMany(sesi, dataOpsi) pada Sequence Diagram
+     * UC-5.2 Decision 3.
+     *
+     * @param  array<int|string, array<string, string>>  $dataOpsi
+     * @return Collection<int, self>
      */
-    public static function simpanUntukSesi(
-        int $sesiId,
-        array $opsi
-    ): void {
+    public static function createMany(
+        SesiDecisionSupport $sesi,
+        array $dataOpsi
+    ): Collection {
         static::query()
-            ->where('sesi_decision_id', $sesiId)
+            ->where('sesi_decision_id', $sesi->id)
             ->delete();
 
+        $hasil = collect();
         $urutan = 1;
 
-        foreach ($opsi as $item) {
-            static::query()->create([
-                'sesi_decision_id' => $sesiId,
+        foreach ($dataOpsi as $item) {
+            $hasil->push(static::query()->create([
+                'sesi_decision_id' => $sesi->id,
                 'nama' => trim((string) ($item['nama'] ?? '')),
                 'kelebihan' => trim((string) ($item['kelebihan'] ?? '')),
                 'kekurangan' => trim((string) ($item['kekurangan'] ?? '')),
                 'urutan' => $urutan,
-            ]);
+            ]));
 
             $urutan++;
         }
+
+        return $hasil;
     }
 
     public function sesi(): BelongsTo

@@ -105,14 +105,6 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const csrfToken =
-        document.querySelector('meta[name="csrf-token"]').content;
-    const startSessionUrl =
-        "{{ route('breathing-space.start') }}";
-    const finishSessionUrl =
-        "{{ route('breathing-space.finish') }}";
-    const afterBreathingUrl =
-        "{{ route('after-breathing') }}";
     const breathingRing =
         document.getElementById('breathing-ring');
     const breathingPhase =
@@ -143,8 +135,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     ];
     let hasStarted = false;
-    let isStarting = false;
-    let isFinishing = false;
     let currentPhaseIndex = 0;
     let countdownInterval = null;
     let transitionTimeout = null;
@@ -185,33 +175,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }, 50);
     }
-    async function postSessionRequest(url) {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken
-            }
-        });
-        if (!response.ok) {
-            throw new Error('Sesi pernapasan gagal diproses.');
-        }
-    }
-    breathingRing.addEventListener('click', async function () {
-        if (hasStarted || isStarting) {
+    breathingRing.addEventListener('click', function () {
+        if (hasStarted) {
             return;
         }
-        isStarting = true;
-        feedback.textContent = '';
-        try {
-            await postSessionRequest(startSessionUrl);
-        } catch {
-            feedback.textContent =
-                'Latihan gagal dimulai. Coba lagi.';
-            isStarting = false;
-            return;
-        }
-        isStarting = false;
         hasStarted = true;
         startHint.hidden = true;
         breathingRing.setAttribute(
@@ -224,26 +191,8 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     });
-    nextButton.addEventListener('click', async function () {
-        if (!hasStarted) {
-            window.location.href = afterBreathingUrl;
-            return;
-        }
-        if (isFinishing) {
-            return;
-        }
-        isFinishing = true;
-        nextButton.disabled = true;
-        feedback.textContent = '';
-        try {
-            await postSessionRequest(finishSessionUrl);
-            window.location.href = afterBreathingUrl;
-        } catch {
-            feedback.textContent =
-                'Sesi belum tersimpan. Coba lagi.';
-            nextButton.disabled = false;
-            isFinishing = false;
-        }
+    nextButton.addEventListener('click', function () {
+        window.location.href = "{{ route('after-breathing') }}";
     });
     window.addEventListener('pagehide', function () {
         clearInterval(countdownInterval);

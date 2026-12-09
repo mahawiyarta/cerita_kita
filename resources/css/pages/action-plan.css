@@ -15,6 +15,7 @@
     flex-direction: column;
     background-color: #FFFFFF;
     box-sizing: border-box;
+    overflow-x: hidden;
 }
 .action-plan-header {
     width: 100%;
@@ -54,6 +55,14 @@
     align-items: center;
     padding: 26px 24px 28px;
     box-sizing: border-box;
+}
+.action-plan-step {
+    margin: 0 0 4px;
+    color: #6B7280;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    text-align: center;
 }
 .action-plan-illustration {
     width: 100%;
@@ -119,7 +128,7 @@
     padding: 4px 7px;
     border-radius: 12px;
     background-color: #D2E8D7;
-    color: #4D775A;
+    color: #315F43;
     font-size: 8px;
     font-weight: 500;
     line-height: 12px;
@@ -148,6 +157,30 @@
     line-height: 16px;
 }
 .action-plan-benefits img {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+.action-plan-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.action-plan-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #222222;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 16px;
+    overflow-wrap: anywhere;
+}
+.action-plan-steps img {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
@@ -195,7 +228,8 @@
     background-color: #F1F6F2;
 }
 .action-plan-back:focus-visible,
-.action-plan-home-button:focus-visible {
+.action-plan-home-button:focus-visible,
+.action-plan-consultation-button:focus-visible {
     outline: 2px solid #4D775A;
     outline-offset: 3px;
 }
@@ -235,4 +269,14 @@
 }
 .action-plan-consultation-button:hover {
     background-color: #315F43;
+}
+.action-plan-consultation-button,
+.action-plan-home-button {
+    transition: background-color 0.15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .action-plan-consultation-button,
+    .action-plan-home-button {
+        transition: none;
+    }
 }

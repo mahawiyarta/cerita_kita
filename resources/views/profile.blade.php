@@ -14,6 +14,8 @@
             <h1>Profil Saya</h1>
         </header>
         <main class="profile-content">
+            @if (session('success'))<p role="status">{{ session('success') }}</p>@endif
+            @foreach ($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
             <section class="profile-card">
                 <img
                     src="{{ asset('icons/decoration.svg') }}"
@@ -23,29 +25,23 @@
                 <div class="profile-card-inner">
                     <div class="profile-avatar">
                         <img
-                            src="{{ asset('icons/picture.svg') }}"
+                            src="{{ $profilePhoto ? route('profile.photo') : asset('icons/picture.svg') }}"
                             alt="Foto profil pengguna"
                         >
                     </div>
                     <div class="profile-user-info">
                         <h2 class="profile-user-name">
-                            Zaki Rizal
+                            {{ $name }}
                         </h2>
                         <p class="profile-user-email">
-                            zakigaming67@student.ac.id
+                            {{ $email ?? ($anonymous ? 'Identitas disembunyikan' : '') }}
                         </p>
-                        <button
-                            type="button"
-                            class="profile-edit-button"
-                            disabled
-                            title="Edit profil belum tersedia"
-                        >
-                            <img
-                                src="{{ asset('icons/edit.svg') }}"
-                                alt=""
-                            >
-                            <span>Edit Profil</span>
-                        </button>
+                        @auth
+                            <a href="{{ route('profile.edit') }}" class="profile-edit-button">
+                                <img src="{{ asset('icons/edit.svg') }}" alt="">
+                                <span>Edit Profil</span>
+                            </a>
+                        @endauth
                     </div>
                 </div>
             </section>
@@ -136,21 +132,15 @@
                     Privasi &amp; Data
                 </h2>
                 <div class="profile-menu-list">
-                    <div class="profile-menu-item">
-                        <img
-                            src="{{ asset('icons/anonymous.svg') }}"
-                            alt=""
-                            class="profile-menu-icon"
-                        >
-                        <span class="profile-menu-label">
-                            Anonymous Mode
-                        </span>
-                        <img
-                            src="{{ asset('icons/arrow_right.svg') }}"
-                            alt=""
-                            class="profile-menu-arrow"
-                        >
-                    </div>
+                    <a class="profile-menu-item" href="{{ route('anonymous-mode') }}">
+                        <img src="{{ asset('icons/anonymous.svg') }}" alt="" class="profile-menu-icon">
+                        <span class="profile-menu-label">Anonymous Mode</span>
+                        <img src="{{ asset('icons/arrow_right.svg') }}" alt="" class="profile-menu-arrow">
+                    </a>
+                    <a class="profile-menu-item" href="{{ route('ekspor-data') }}">
+                        <span class="profile-menu-label">Ekspor Data</span>
+                        <img src="{{ asset('icons/arrow_right.svg') }}" alt="" class="profile-menu-arrow">
+                    </a>
                 </div>
             </section>
         </main>

@@ -31,15 +31,13 @@
         <section class="session-detail-content">
             <div class="session-detail-provider">
                 <div class="session-detail-photo">
-                    <img src="{{ asset('images/sesi-saya/rizky-amalia.jpg') }}"
-                         alt="" width="80" height="80">
+                    @if ($session['psikolog'] === 'Rizky Amalia, M.Psi')
+                        <img src="{{ asset('images/sesi-saya/rizky-amalia.jpg') }}"
+                             alt="" width="80" height="80">
+                    @endif
                 </div>
                 <div>
                     <h2>{{ $session['psikolog'] }}</h2>
-                    <p class="session-detail-rating">
-                        <img src="{{ asset('images/detail-sesi/rating.svg') }}" alt="Rating">
-                        {{ $session['rating'] }}
-                    </p>
                 </div>
             </div>
 
@@ -60,7 +58,7 @@
             <div class="session-detail-notes">
                 <h2>Catatan</h2>
                 <div class="session-detail-note-box" aria-label="Belum ada catatan sesi"></div>
-                <p class="session-detail-demo">Data demo · {{ $session['status'] }}</p>
+                <p class="session-detail-demo">Status · {{ $session['status'] }}</p>
             </div>
 
             <a class="session-detail-return" href="{{ $back }}">Kembali ke Sesi Saya</a>

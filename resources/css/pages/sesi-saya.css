@@ -142,14 +142,14 @@
     margin-top: 16px;
 }
 
-.sessions-actions button {
+.sessions-actions > button {
     width: 100%;
     border-radius: 8px;
     padding: 8px;
     color: #954738;
 }
 
-.sessions-actions button:first-child {
+.sessions-actions > a:first-child {
     padding: 12px;
     background: var(--color-primary);
     color: var(--color-white);

@@ -1,0 +1,191 @@
+/* Dikerjakan oleh: Asha */
+.asha-screen {
+    max-width: 393px;
+    min-height: 100svh;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    color: #192a20;
+}
+
+.asha-topbar {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-inline: 20px;
+    background: #d6e4da;
+    color: #3a5a43;
+    font-family: var(--font-modal);
+}
+
+.asha-topbar h1 { font: 700 18px/24px var(--font-modal); }
+.asha-content { flex: 1; display: flex; flex-direction: column; padding: 24px 20px 28px; }
+.asha-footer { margin-top: auto; padding-top: 24px; }
+.asha-errors { margin-block: 10px; color: #9b2f22; font-size: 13px; }
+.asha-primary, .asha-outline {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: var(--color-primary);
+    color: white;
+    font: 600 16px/22px var(--font-primary);
+    text-align: center;
+    cursor: pointer;
+}
+.asha-primary:disabled { opacity: .55; cursor: default; }
+.asha-outline { color: #355e43; border-color: #355e43; background: white; }
+.asha-success { background: #d6e4da; text-align: center; }
+.asha-success h1, .asha-review h2 { font-size: 20px; line-height: 30px; font-weight: 600; }
+.asha-success > .asha-content { padding: 40px 24px 24px; }
+.asha-success-mark { margin: 0 auto 18px; }
+.asha-success-copy { margin: 10px auto 24px; max-width: 250px; font-size: 12px; line-height: 18px; }
+.asha-confirm-card { padding: 24px; border-radius: 10px; background: white; text-align: left; font-size: 12px; }
+.asha-confirm-card ul { display: grid; gap: 14px; margin-top: 24px; }
+.asha-confirm-card li, .asha-provider { display: flex; align-items: center; gap: 16px; }
+.asha-provider strong { font: 600 18px/24px var(--font-modal); }
+.asha-provider img { width: 65px; height: 65px; border-radius: 8px; object-fit: cover; }
+.asha-confirm-card li img { width: 24px; height: 24px; object-fit: contain; }
+.asha-progress { margin-bottom: 30px; font: 600 12px/16px var(--font-modal); color: #355e43; }
+.asha-progress-label { display: flex; justify-content: space-between; gap: 10px; }
+.asha-progress small { color: #727972; font-size: 11px; font-weight: 400; }
+.asha-progress-track { height: 6px; margin-top: 8px; border-radius: 99px; background: #e7eee8; }
+.asha-progress-track::after { content: ''; display: block; width: 25%; height: 6px; margin-left: 25%; border-radius: inherit; background: #355e43; }
+.asha-calendar-head { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px; }
+.asha-calendar-head a { display: grid; place-items: center; width: 26px; height: 28px; }
+.asha-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; gap: 4px; margin-top: 14px; font-size: 12px; }
+.asha-calendar-grid > * { min-height: 36px; display: grid; place-items: center; }
+.asha-weekday, .asha-outside, .asha-calendar-grid [aria-disabled] { color: #8ca99b; }
+.asha-calendar-grid [aria-current='date'] { background: #e7f3ea; border-radius: 8px; font-weight: 700; }
+.asha-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; font-size: 12px; }
+.asha-slot, .asha-rating label { position: relative; cursor: pointer; }
+.asha-slot input, .asha-rating input { position: absolute; opacity: 0; }
+.asha-slot span { display: flex; justify-content: center; padding: 6px; border: 1px solid #d0e2d5; border-radius: 8px; white-space: nowrap; }
+.asha-slot input:checked + span { background: #e7f3ea; }
+.asha-slot input:focus-visible + span, .asha-rating label:has(input:focus-visible) { outline: 2px solid #355e43; }
+.asha-slot-title { margin-top: 28px; font: 600 12px/16px var(--font-modal); }
+.asha-rating { display: flex; justify-content: space-between; margin: 30px 0 36px; gap: 4px; }
+.asha-rating label { display: grid; place-items: center; flex: 0 1 48px; min-width: 0; border-radius: 8px; }
+.asha-rating label::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #4d775a;
+    mask: var(--asha-rating-filled) center / 100% auto no-repeat;
+    opacity: 0;
+    pointer-events: none;
+}
+.asha-rating label:has(input:checked)::before,
+.asha-rating label:has(~ label input:checked)::before { opacity: 1; }
+.asha-rating label:has(input:checked) img,
+.asha-rating label:has(~ label input:checked) img { visibility: hidden; }
+
+.asha-review-input { margin-top: 20px; min-height: 215px; width: 100%; padding: 24px; border: 1px solid #d0e2d5; border-radius: 8px; font-size: 12px; resize: vertical; }
+.asha-thanks { text-align: center; }
+.asha-thanks img { margin: clamp(40px, 18vh, 163px) auto 56px; }
+.asha-thanks h1 { font-size: 20px; font-weight: 600; }
+.asha-modal {
+    width: min(353px, calc(100% - 24px)); max-height: calc(100svh - 24px);
+    margin: auto; overflow: auto; border-radius: 12px;
+    padding: 24px; background: white; color: var(--color-text);
+    text-align: center; font-family: var(--font-modal);
+}
+.asha-modal::backdrop { background: rgb(0 0 0 / 18%); }
+.asha-modal > img { margin-inline: auto; }
+.asha-modal h2 { margin-top: 16px; font-size: 18px; line-height: 22px; font-weight: 600; }
+.asha-modal p { margin-top: 14px; color: #414942; font-size: 14px; line-height: 22px; }
+.asha-modal-copy { margin: 24px 0; padding: 16px; border-radius: 8px; background: #eaf4f6; }
+.asha-modal .asha-primary + .asha-outline { margin-top: 10px; }
+.asha-modal .asha-danger { border-color: #bc1717; color: #ad0d0d; }
+.asha-cancelled { background: #f6f9fa; font-family: var(--font-modal); text-align: center; }
+.asha-cancelled h1 { font-size: 18px; color: #355e43; font-weight: 700; }
+.asha-cancelled h2 { font-size: 20px; font-weight: 700; }
+.asha-cancelled-hero { margin: 16px auto 6px; }
+.asha-cancelled p { font-size: 14px; line-height: 23px; color: #414942; }
+.asha-cancel-panel { display: flex; align-items: flex-start; gap: 16px; text-align: left; margin-top: 16px; padding: 16px; border-radius: 12px; background: #fff; border: 1px solid #e4ede7; }
+.asha-cancel-panel img { flex: none; }
+.asha-cancel-panel-help { display: block; background: #eaf4f6; }
+.asha-cancel-panel-help h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.asha-inline-link { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #355e43; }
+.asha-cancelled .asha-footer { display: grid; gap: 8px; }
+.asha-cancelled .asha-primary, .asha-cancelled .asha-outline { border-radius: 99px; }
+.asha-cancelled .asha-return { padding-top: 14px; color: #687c8f; }
+.asha-export { max-width: 390px; color: #111815; }
+.asha-export .asha-content { padding: 50px 24px 36px; }
+.asha-export-back { align-self: flex-start; padding: 4px; }
+.asha-export-hero { text-align: center; margin: 0 0 24px; }
+.asha-export-hero img { margin: 0 auto 14px; }
+.asha-export-hero h1 { font-size: 24px; font-weight: 700; }
+.asha-export-hero p { margin-top: 12px; color: #38413c; font-size: 14px; line-height: 24px; }
+.asha-export-group { border: 1px solid #dfe5e1; border-radius: 14px; overflow: hidden; }
+.asha-export-row { display: flex; min-height: 72px; gap: 18px; align-items: center; padding: 12px 20px; }
+.asha-export-row + .asha-export-row { border-top: 1px solid #dfe5e1; }
+.asha-export-row img { flex: none; }
+.asha-export-row strong { display: block; font-size: 14px; font-weight: 700; }
+.asha-export-row small { color: #38413c; font-size: 12px; }
+.asha-export .asha-primary, .asha-export .asha-outline { min-height: 58px; border-radius: 12px; }
+.asha-export .asha-primary { background: #2e7a35; }
+.asha-export .asha-outline { color: #2e7a35; border-color: #83b087; }
+.asha-export-result { background: #eff6f0; border: 0; }
+.asha-export-result .asha-export-row + .asha-export-row { border: 0; }
+.asha-export-options { display: grid; gap: 5px; }
+.asha-export-options label { border: 1px solid #dfe5e1; border-radius: 14px; cursor: pointer; }
+.asha-export-options input { accent-color: #2e7a35; }
+.asha-export-formats { margin-top: 20px; }
+.asha-export-formats label { margin-top: 5px; display: block; border: 1px solid #dfe5e1; border-radius: 14px; padding: 12px 18px; }
+.asha-anonymous { background: #f3f5f4; justify-content: center; }
+.asha-anonymous .asha-modal { position: static; box-shadow: 0 8px 24px rgb(0 0 0 / 5%); }
+.asha-anonymous form { text-align: left; margin-top: 16px; font-size: 13px; }
+.asha-anonymous input[type='password'] { display: block; width: 100%; border: 1px solid #d0e2d5; border-radius: 8px; padding: 10px; margin: 6px 0 10px; }
+
+.asha-export-hero p { font-size: 15px; }
+.asha-export-emblem {
+    box-sizing: content-box;
+    padding: 24px;
+    border-radius: 50%;
+    background: #e6f5ec;
+}
+.asha-export-emblem-large { padding: 32px; }
+.asha-cancelled-hero { width: 140px; height: auto; }
+.asha-calendar-head, .asha-calendar-grid, .asha-slots { font-family: var(--font-secondary); }
+.asha-review .asha-content { padding-top: 30px; padding-inline: 24px; }
+.asha-thanks .asha-success-copy { margin-top: 24px; }
+.asha-modal form .asha-primary, .asha-modal form .asha-outline { border-radius: 9px; min-height: 32px; font: 600 12px/16px var(--font-modal); }
+.asha-anonymous form .asha-primary { min-height: 40px; font-size: 16px; }
+
+.asha-modal-icon {
+    display: grid;
+    place-items: center;
+    margin-inline: auto;
+    border-radius: 50%;
+}
+.asha-warning-icon { width: 48px; height: 48px; background: #ffd8d4; }
+.asha-shield-icon { width: 64px; height: 64px; background: #eaf4f6; }
+.asha-anonymous h1 { margin-top: 22px; font-size: 18px; line-height: 24px; font-weight: 600; }
+.asha-review .asha-rating { margin: 40px 0 45px; }
+.asha-thanks img { margin: clamp(40px, 12vh, 106px) auto 22px; }
+.asha-export-complete .asha-content { padding-top: 90px; padding-bottom: 60px; }
+.asha-export-complete .asha-export-hero { margin-top: 0; }
+.asha-export-emblem { padding: 22px; }
+.asha-export-emblem-large { padding: 26px; }
+.asha-confirm-card li img[src$='.svg'] { width: auto; height: auto; }
+.asha-confirm-rating {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    border-radius: 99px;
+    padding: 2px 8px;
+    background: #eaf4f6;
+    color: #355e43;
+    font: 600 12px/16px var(--font-modal);
+}
+.asha-confirm-rating img { width: auto; height: auto; border-radius: 0; }

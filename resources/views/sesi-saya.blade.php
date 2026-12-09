@@ -29,15 +29,19 @@
                 @endforeach
             </nav>
 
-            <ul class="sessions-list" aria-describedby="sessions-demo">
+            @if (session('success'))<p role="status">{{ session('success') }}</p>@endif
+            @foreach ($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
+            <ul class="sessions-list">
                 @forelse ($sessions as $session)
                     @php
                         [$date, $time] = array_pad(explode(', ', $session['jadwal'], 2), 2, '');
                     @endphp
                     <li class="sessions-card">
                         <a class="sessions-summary" href="{{ route('sesi-saya.show', ['id' => $session['id']]) }}">
-                            <img class="sessions-avatar" src="{{ asset('images/sesi-saya/rizky-amalia.jpg') }}"
-                                 alt="" width="56" height="56">
+                            @if ($session['psikolog'] === 'Rizky Amalia, M.Psi')
+                                <img class="sessions-avatar" src="{{ asset('images/sesi-saya/rizky-amalia.jpg') }}"
+                                     alt="" width="56" height="56">
+                            @endif
 
                             <div class="sessions-info">
                                 <h3>Sesi dengan {{ $session['psikolog'] }}</h3>
@@ -61,9 +65,25 @@
 
                         @if ($tab === 'mendatang')
                             <div class="sessions-actions">
-                                <button type="button" disabled>Reschedule Sesi</button>
-                                <button type="button" disabled>Batalkan Sesi</button>
+                                <a class="btn-primary rounded p-2 text-center" href="{{ route('sesi-saya.edit-reschedule', $session['id']) }}">Reschedule Sesi</a>
+                                <button type="button" data-cancel-dialog="cancel-session-{{ $session['id'] }}">Batalkan Sesi</button>
+                                <dialog id="cancel-session-{{ $session['id'] }}" class="asha-modal"
+                                        aria-labelledby="cancel-title-{{ $session['id'] }}">
+                                    <div class="asha-modal-icon asha-warning-icon"><img src="{{ asset('images/uc-asha/cancel-warning.svg') }}" alt=""></div>
+                                    <h2 id="cancel-title-{{ $session['id'] }}">Yakin mau membatalkan sesi konsultasi ini?</h2>
+                                    <p class="asha-modal-copy">Sesi akan dibatalkan dan slotnya akan dilepas.</p>
+                                    <form method="dialog">
+                                        <button class="asha-primary" autofocus>Gak Jadi, Kembali</button>
+                                    </form>
+                                    <form method="post" action="{{ route('sesi-saya.cancel', $session['id']) }}" class="mt-3">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="asha-outline asha-danger" name="konfirmasi" value="1">Iya, Tetap Batalkan</button>
+                                    </form>
+                                </dialog>
                             </div>
+                        @elseif ($session['reviewable'])
+                            <a class="mt-2 block underline" href="{{ route('sesi-saya.reviews.create', $session['id']) }}">Beri Ulasan</a>
                         @endif
                     </li>
                 @empty
@@ -81,7 +101,14 @@
                 </aside>
             @endif
 
-            <p class="sessions-demo" id="sessions-demo">Data demo — contoh sesi konsultasi</p>
         </section>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.querySelectorAll('[data-cancel-dialog]').forEach(button => {
+            button.addEventListener('click', () => document.getElementById(button.dataset.cancelDialog).showModal());
+        });
+    </script>
+@endpush

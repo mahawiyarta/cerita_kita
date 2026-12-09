@@ -7,7 +7,7 @@
 
 @php
     $psikolog = [
-        'nama' => 'Rizky Amalia, M.Psi.',
+        'nama' => auth()->user()->nama,
         'foto' => 'images/psikolog1.png',
         'jumlah_sesi' => 3,
         'booking_baru' => 2,

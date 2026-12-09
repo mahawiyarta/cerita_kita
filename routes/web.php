@@ -1,10 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BreathingController;
 use App\Http\Controllers\GeminiChatController;
-use App\Http\Controllers\JurnalController;
-use App\Http\Controllers\RefleksiHarianController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -25,10 +23,12 @@ Route::post('/login', [AuthController::class, 'store'])
 // =====================================================
 
 Route::view('/home', 'home')->name('home');
-
-Route::view('/breathing-space', 'breathing-space')
+Route::get('/breathing-space', [BreathingController::class, 'index'])
     ->name('breathing-space');
-
+Route::post('/breathing-space/start', [BreathingController::class, 'start'])
+    ->name('breathing-space.start');
+Route::post('/breathing-space/finish', [BreathingController::class, 'finish'])
+    ->name('breathing-space.finish');
 Route::view('/music', 'music')->name('music');
 
 Route::view('/after-breathing', 'after-breathing')

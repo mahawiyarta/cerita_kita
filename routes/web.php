@@ -21,7 +21,81 @@ Route::view('/decision-summary', 'decision-summary')->name('decision-summary');
 Route::view('/action-plan', 'action-plan')->name('action-plan');
 Route::view('/psikolog', 'psikolog')->name('psikolog');
 Route::view('/profile', 'profile')->name('profile');
-
+Route::get('/psikolog/{id}', function ($id) {
+    $psychologists = [
+        1 => [
+            'name' => 'Rizky Amalia, M.Psi',
+            'image' => 'images/psikolog1.png',
+            'rating' => '4.9',
+            'reviews' => 120,
+            'specialty' => 'Anxiety & Academic Stress',
+            'experience' => 6,
+            'language' => 'Indonesia',
+            'sessions' => '424+',
+            'specializations' => [
+                'Kecemasan',
+                'Stres',
+                'Burnout',
+                'Self-esteem',
+                'Overthinking',
+                'Mood',
+            ],
+            'about' => 'Saya percaya setiap cerita berharga dan setiap langkah kecil berarti. Saya siap mendampingi kamu dengan empati dan ruang yang aman.',
+            'method' => 'CBT, Personal-Centered',
+            'location' => 'Surabaya',
+            'session_type' => 'Offline',
+        ],
+        2 => [
+            'name' => 'Dr. Aris Setiawan',
+            'image' => 'icons/psikolog3.svg',
+            'rating' => '4.8',
+            'reviews' => 98,
+            'specialty' => 'Trauma & Self-Love',
+            'experience' => 8,
+            'language' => 'Indonesia',
+            'sessions' => '350+',
+            'specializations' => [
+                'Trauma',
+                'Self-love',
+                'Kecemasan',
+                'Stres',
+                'Self-esteem',
+                'Mood',
+            ],
+            'about' => 'Saya siap mendampingi kamu dalam memahami pengalaman, mengenali emosi, dan membangun hubungan yang lebih baik dengan diri sendiri.',
+            'method' => 'CBT, Mindfulness',
+            'location' => 'Surabaya',
+            'session_type' => 'Online',
+        ],
+        3 => [
+            'name' => 'Nina Safitri, M.Psi',
+            'image' => 'icons/psikolog3.svg',
+            'rating' => '5.0',
+            'reviews' => 85,
+            'specialty' => 'Relationship & Burnout',
+            'experience' => 5,
+            'language' => 'Indonesia',
+            'sessions' => '280+',
+            'specializations' => [
+                'Relationship',
+                'Burnout',
+                'Stres',
+                'Kecemasan',
+                'Overthinking',
+                'Mood',
+            ],
+            'about' => 'Saya ingin menyediakan ruang yang nyaman bagi kamu untuk bercerita, memahami perasaan, dan menemukan langkah yang sesuai dengan kebutuhanmu.',
+            'method' => 'CBT, Person-Centered',
+            'location' => 'Surabaya',
+            'session_type' => 'Hybrid',
+        ],
+    ];
+    abort_unless(isset($psychologists[$id]), 404);
+    return view('psikolog-detail', [
+        'psychologist' => $psychologists[$id],
+        'psychologistId' => $id,
+    ]);
+})->whereNumber('id')->name('psikolog-detail');
 Route::post(
     '/chat/curhat/send',
     [GeminiChatController::class, 'send']

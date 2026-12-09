@@ -49,6 +49,9 @@ VALUES
     (3, 'Netral'),
     (4, 'Cukup Baik'),
     (5, 'Baik');
+SELECT *
+FROM skala_mood
+ORDER BY nilai ASC;
 
 CREATE TABLE label_emosi (
     id BIGSERIAL PRIMARY KEY,
@@ -56,7 +59,7 @@ CREATE TABLE label_emosi (
     is_utama BOOLEAN NOT NULL DEFAULT FALSE,
     urutan SMALLINT NOT NULL DEFAULT 0,
     CONSTRAINT chk_label_emosi_nama CHECK (
-        LENGTH(BTRIM(nama)) > 0
+        LENGTH(BTRIM(nama)) > 0,
     )
 );
 CREATE UNIQUE INDEX uq_label_emosi_nama_normalized
@@ -75,6 +78,14 @@ VALUES
     ('Bersyukur',    FALSE, 10),
     ('Tenang',       FALSE, 11),
     ('Bingung',      FALSE, 12);
+SELECT *
+FROM label_emosi
+WHERE is_utama = TRUE
+ORDER BY urutan ASC;
+SELECT *
+FROM label_emosi
+WHERE is_utama = FALSE
+ORDER BY urutan ASC;
 
 CREATE TABLE catatan_mood (
     id BIGSERIAL PRIMARY KEY,
@@ -109,7 +120,7 @@ CREATE TABLE streak_harian (
     ),
     tanggal_terakhir DATE NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 );
 
 -- ---------- UC-2 Pernapasan dan Musik ----------
@@ -155,6 +166,9 @@ VALUES (
     NULL
 )
 ON CONFLICT DO NOTHING;
+SELECT *
+FROM panduan_durasi_pernapasan
+ORDER BY id ASC;
 
 CREATE TABLE sesi_pernapasan (
     id           bigserial   PRIMARY KEY,

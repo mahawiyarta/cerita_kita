@@ -1,11 +1,24 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GeminiChatController;
 
 Route::get('/', function () {
-    return redirect()->route('login');
-})->name('intro');
+    return view('login');
+})->name('login');
+
+Route::get('/home', function () {
+    return view('home');
+})->middleware('role:mahasiswa')->name('home');
+
+Route::get('/psikolog/dashboard', function () {
+    return view('psikolog-dashboard');
+})->middleware('role:psikolog')->name('psikolog.dashboard');
+
+Route::get('/psikolog/kelola-jadwal', function () {
+    return view('kelola-jadwal');
+})->middleware('role:psikolog')->name('psikolog.kelola-jadwal');
 
 Route::view('/login', 'login')->name('login');
 Route::view('/home', 'home')->name('home');
@@ -20,7 +33,8 @@ Route::view('/decision', 'decision')->name('decision');
 Route::view('/decision-summary', 'decision-summary')->name('decision-summary');
 Route::view('/action-plan', 'action-plan')->name('action-plan');
 Route::view('/psikolog', 'psikolog')->name('psikolog');
-Route::view('/profile', 'profile')->name('profile');
+Route::view('/profile', 'profile')->middleware('role:mahasiswa')->name('profile');
+
 Route::get('/psikolog/{id}', function ($id) {
     $psychologists = [
         1 => [
@@ -96,6 +110,17 @@ Route::get('/psikolog/{id}', function ($id) {
         'psychologistId' => $id,
     ]);
 })->whereNumber('id')->name('psikolog-detail');
+
+Route::post('/login', [AuthController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('login.store');
+
+Route::post('/login/anonymous', [AuthController::class, 'anonymous'])
+    ->name('login.anonymous');
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout');
+
 Route::post(
     '/chat/curhat/send',
     [GeminiChatController::class, 'send']

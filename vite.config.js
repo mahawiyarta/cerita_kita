@@ -23,6 +23,8 @@ export default defineConfig({
                     'resources/css/pages/psikolog.css',
                     'resources/css/pages/psikolog-detail.css',
                     'resources/css/pages/profile.css',
+                    'resources/css/pages/psikolog-dashboard.css',
+                    'resources/css/pages/kelola-jadwal.css',
                     'resources/js/app.js',
             ],
             refresh: true,

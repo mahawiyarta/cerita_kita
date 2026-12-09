@@ -2,6 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GeminiChatController;
+use App\Http\Controllers\PsychologistController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\PaymentController;
+use Illuminate\Http\Request;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -28,3 +33,63 @@ Route::post(
 )
     ->middleware('throttle:10,1')
     ->name('chat.send');
+
+// UC-6.1 Mencari Psikolog
+Route::get('/psikolog/data',
+    [PsychologistController::class, 'index']
+);
+
+// UC-6.2 Detail Psikolog
+Route::get('/psikolog/detail/{id}',
+    [PsychologistController::class, 'show']
+);
+
+// UC-6.3 Memesan Sesi Konsultasi
+
+Route::middleware('auth')->group(function () {
+
+    Route::post('/bookings',
+        [BookingController::class, 'store']
+    )->name('uc6.booking.store');
+
+    Route::get('/bookings/{id}/success',
+        [BookingController::class, 'success']
+    )->name('uc6.booking.success');
+
+});
+
+// UC-6.4 Memilih Jadwal Sesi
+
+Route::get('/psychologists/{id}/schedule', [
+    ScheduleController::class, 'index'
+])->middleware('auth')->name('uc6.schedule.index');
+
+
+// UC-6.5 Melakukan Pembayaran
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/bookings/{id}/payment',
+        [PaymentController::class, 'summary']
+    )->name('uc6.payment.summary');
+
+    Route::post('/bookings/{id}/payments',
+        function (Request $request, $id,
+                  PaymentController $controller) {
+            return $controller->pay(
+                $id,
+                $request->input('metode')
+            );
+        }
+    )->name('uc6.payment.pay');
+
+    Route::post('/payments/callback',
+        function (Request $request,
+                  PaymentController $controller) {
+            return $controller->handleCallback(
+                $request->only(['gateway_ref', 'status'])
+            );
+        }
+    )->name('uc6.payment.callback');
+
+});

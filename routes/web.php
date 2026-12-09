@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GeminiChatController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MoodController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -18,7 +19,13 @@ Route::post('/login/anonim', [AuthController::class, 'loginAnonymous'])
 Route::get('/psikolog/dashboard', fn () => 'Dashboard Psikolog')
     ->middleware('auth')
     ->name('psikolog.dashboard');
-Route::view('/home', 'home')->name('home');
+Route::get('/home', [MoodController::class, 'index'])->name('home');
+Route::middleware('auth')->group(function () {
+    Route::post('/mood', [MoodController::class, 'store'])
+        ->name('mood.store');
+    Route::get('/mood/tren', [MoodController::class, 'weeklyTrend'])
+        ->name('mood.tren');
+});
 Route::view('/breathing-space', 'breathing-space')->name('breathing-space');
 Route::view('/music', 'music')->name('music');
 Route::view('/after-breathing', 'after-breathing')->name('after-breathing');

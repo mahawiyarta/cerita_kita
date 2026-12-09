@@ -51,6 +51,7 @@
                     name="email"
                     class="login-input"
                     placeholder="Email"
+                    value="{{ old('email') }}"
                     autocomplete="email"
                     value="{{ old('email') }}"
                     required
@@ -208,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     modalCloseButton.addEventListener('click', function () {
         closeAnonymousModal();
-        window.location.assign(homeUrl);
+        document.getElementById('anonymous-form').submit();
     });
 
     anonymousModal.addEventListener('click', function (event) {

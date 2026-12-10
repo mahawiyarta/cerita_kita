@@ -69,10 +69,6 @@ Route::view('/psikolog/kelola-jadwal', 'kelola-jadwal')
     ->middleware('role:psikolog')
     ->name('psikolog.kelola-jadwal');
 
-Route::view('/psikolog', 'psikolog')
-    ->middleware('role:mahasiswa')
-    ->name('psikolog');
-
 Route::get('/psikolog', [
     PsychologistController::class,
     'indexPage'])

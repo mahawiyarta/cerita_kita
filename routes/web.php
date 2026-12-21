@@ -275,6 +275,22 @@ Route::post('/chat/curhat/send', [
     ->name('chat.send');
 
 // =====================================================
+// UC-6.3 MEMESAN SESI KONSULTASI
+// =====================================================
+
+Route::middleware('auth')->group(function () {
+
+    Route::post('/bookings',
+        [BookingController::class, 'store']
+    )->name('uc6.booking.store');
+
+    Route::get('/bookings/{id}/success',
+        [BookingController::class, 'success']
+    )->name('uc6.booking.success');
+
+});
+
+// =====================================================
 // UC-6.4 MEMILIH JADWAL SESI
 // =====================================================
 

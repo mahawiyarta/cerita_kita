@@ -297,3 +297,34 @@ Route::middleware('auth')->group(function () {
 Route::get('/psychologists/{id}/schedule', [
     ScheduleController::class, 'index'
 ])->middleware('auth')->name('uc6.schedule.index');
+
+// =====================================================
+// UC-6.5 MELAKUKAN PEMBAYARAN
+// =====================================================
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/bookings/{id}/payment',
+        [PaymentController::class, 'summary']
+    )->name('uc6.payment.summary');
+
+    Route::post('/bookings/{id}/payments',
+        function (Request $request, $id,
+                  PaymentController $controller) {
+            return $controller->pay(
+                $id,
+                $request->input('metode')
+            );
+        }
+    )->name('uc6.payment.pay');
+
+    Route::post('/payments/callback',
+        function (Request $request,
+                  PaymentController $controller) {
+            return $controller->handleCallback(
+                $request->only(['gateway_ref', 'status'])
+            );
+        }
+    )->name('uc6.payment.callback');
+
+});

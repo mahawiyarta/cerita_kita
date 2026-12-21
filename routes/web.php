@@ -7,6 +7,10 @@ use App\Http\Controllers\DecisionsController;
 use App\Http\Controllers\GeminiChatController;
 use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\RefleksiHarianController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\PaymentController;
+use Illuminate\Http\Request;
 
 // =====================================================
 // INTRO
@@ -269,3 +273,11 @@ Route::post('/chat/curhat/send', [
 ])
     ->middleware('throttle:10,1')
     ->name('chat.send');
+
+// =====================================================
+// UC-6.4 MEMILIH JADWAL SESI
+// =====================================================
+
+Route::get('/psychologists/{id}/schedule', [
+    ScheduleController::class, 'index'
+])->middleware('auth')->name('uc6.schedule.index');

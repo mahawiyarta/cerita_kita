@@ -3,25 +3,34 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GeminiChatController;
+use App\Http\Controllers\MoodController;
 use App\Http\Controllers\PsychologistController;
 
 Route::redirect('/', '/login');
 
 Route::view('/login', 'login')->name('login');
 
-Route::post('/login', [AuthController::class, 'store'])
+Route::post('/auth/login', [AuthController::class, 'login'])
     ->middleware('throttle:10,1')
     ->name('login.store');
 
-Route::post('/login/anonymous', [AuthController::class, 'anonymous'])
+Route::post('/auth/anonymous', [AuthController::class, 'loginAnonymous'])
     ->name('login.anonymous');
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
-Route::view('/home', 'home')
+Route::get('/home', [MoodController::class, 'index'])
     ->middleware('role:mahasiswa')
     ->name('home');
+
+Route::post('/moods', [MoodController::class, 'store'])
+    ->middleware(['auth', 'role:mahasiswa'])
+    ->name('moods.store');
+
+Route::get('/moods/weekly-trend', [MoodController::class, 'weeklyTrend'])
+    ->middleware(['auth', 'role:mahasiswa'])
+    ->name('moods.weekly-trend');
 
 Route::view('/profile', 'profile')
     ->middleware('role:mahasiswa')

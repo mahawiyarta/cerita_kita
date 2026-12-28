@@ -8,41 +8,6 @@
 
 @section('content')
 
-@php
-    $moods = [
-        ['value' => 1, 'icon' => 'emoji1.svg', 'label' => 'Buruk'],
-        ['value' => 2, 'icon' => 'emoji2.svg', 'label' => 'Kurang Baik'],
-        ['value' => 3, 'icon' => 'emoji3.svg', 'label' => 'Netral'],
-        ['value' => 4, 'icon' => 'emoji4.svg', 'label' => 'Cukup Baik'],
-        ['value' => 5, 'icon' => 'emoji5.svg', 'label' => 'Baik'],
-    ];
-    $moodTags = [
-        'Cemas',
-        'Overwhelmed',
-        'Mati Rasa',
-        'Biasa Aja',
-    ];
-    $additionalMoodTags = [
-        'Sedih',
-        'Marah',
-        'Lelah',
-        'Kesepian',
-        'Senang',
-        'Bersyukur',
-        'Tenang',
-        'Bingung',
-    ];
-    $weeklyMood = [
-        ['day' => 'S', 'height' => 55],
-        ['day' => 'S', 'height' => 80],
-        ['day' => 'R', 'height' => 55],
-        ['day' => 'K', 'height' => 105],
-        ['day' => 'J', 'height' => 32],
-        ['day' => 'S', 'height' => 0],
-        ['day' => 'M', 'height' => 0],
-    ];
-@endphp
-
 <section class="home-page">
     <div class="home-container">
         <header class="home-header">
@@ -54,7 +19,7 @@
                     src="{{ asset('icons/streak.svg') }}"
                     alt=""
                 >
-                <span>5 Days Streak</span>
+                <span id="home-streak-text">{{ $streak }} Days Streak</span>
             </div>
         </header>
         <div class="home-content">
@@ -63,33 +28,35 @@
                     Apa kabarmu hari ini?
                 </h2>
                 <div class="home-mood-list">
-                    @foreach ($moods as $mood)
+                    @foreach ($skalaMood as $skala)
                         <button
                             type="button"
-                            class="home-mood-option"
-                            data-mood="{{ $mood['value'] }}"
-                            aria-pressed="false"
+                            @class(['home-mood-option', 'selected' => $catatanHariIni?->skala_id === $skala->id])
+                            data-mood="{{ $skala->nilai }}"
+                            data-skala-id="{{ $skala->id }}"
+                            aria-pressed="{{ $catatanHariIni?->skala_id === $skala->id ? 'true' : 'false' }}"
                         >
                             <span class="home-mood-icon">
                                 <img
-                                    src="{{ asset('icons/' . $mood['icon']) }}"
+                                    src="{{ asset('icons/emoji' . $skala->nilai . '.svg') }}"
                                     alt=""
                                 >
                             </span>
                             <span class="home-mood-label">
-                                {{ $mood['label'] }}
+                                {{ $skala->deskripsi }}
                             </span>
                         </button>
                     @endforeach
                 </div>
                 <div class="home-mood-tags">
-                    @foreach ($moodTags as $tag)
+                    @foreach ($labelUtama as $label)
                         <button
                             type="button"
-                            class="home-mood-tag"
-                            aria-pressed="false"
+                            @class(['home-mood-tag', 'selected' => in_array($label->id, $labelHariIni)])
+                            data-label-id="{{ $label->id }}"
+                            aria-pressed="{{ in_array($label->id, $labelHariIni) ? 'true' : 'false' }}"
                         >
-                            {{ $tag }}
+                            {{ $label->nama }}
                         </button>
                     @endforeach
                     <button
@@ -139,13 +106,14 @@
                             </button>
                         </div>
                         <div class="home-mood-dialog-tags">
-                            @foreach ($additionalMoodTags as $tag)
+                            @foreach ($labelLainnya as $label)
                                 <button
                                     type="button"
-                                    class="home-mood-tag home-extra-mood-tag"
-                                    aria-pressed="false"
+                                    @class(['home-mood-tag home-extra-mood-tag', 'selected' => in_array($label->id, $labelHariIni)])
+                                    data-label-id="{{ $label->id }}"
+                                    aria-pressed="{{ in_array($label->id, $labelHariIni) ? 'true' : 'false' }}"
                                 >
-                                    {{ $tag }}
+                                    {{ $label->nama }}
                                 </button>
                             @endforeach
                         </div>
@@ -163,7 +131,7 @@
                     id="home-checkin-button"
                     class="home-checkin-button"
                 >
-                    Check in
+                    {{ $catatanHariIni ? 'Perbarui check in' : 'Check in' }}
                 </button>
                 <p
                     id="home-checkin-feedback"
@@ -189,24 +157,14 @@
                             >
                         @endfor
                     </div>
-                    <div class="home-chart-bars">
-                        @foreach ($weeklyMood as $bar)
-                            <div class="home-chart-day">
-                                @if ($bar['height'] > 0)
-                                    <span
-                                        class="home-chart-bar"
-                                        style="height: {{ $bar['height'] }}px"
-                                    ></span>
-                                @endif
-                                <span class="home-chart-day-label">
-                                    {{ $bar['day'] }}
-                                </span>
-                            </div>
-                        @endforeach
-                    </div>
+                    <div class="home-chart-bars" id="home-chart-bars"></div>
                 </div>
-                <p class="home-chart-description">
-                    Kamu merasa lebih stabil dibanding minggu lalu.
+                <p
+                    class="home-chart-description"
+                    id="home-chart-description"
+                    aria-live="polite"
+                >
+                    Memuat tren emosimu&hellip;
                 </p>
             </section>
             <section class="home-breathing-section">
@@ -301,52 +259,29 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const urlCheckIn = "{{ route('moods.store') }}";
+    const urlTren = "{{ route('moods.weekly-trend') }}";
+    const sudahLogin = @json(auth()->check());
+    const csrfToken = document
+        .querySelector('meta[name="csrf-token"]')
+        .getAttribute('content');
+
     const moodOptions =
         document.querySelectorAll('.home-mood-option');
-    const moodTags =
-        document.querySelectorAll(
-            '.home-mood-tag:not(#add-mood-tag)'
-        );
+    const semuaLabel =
+        document.querySelectorAll('.home-mood-tag[data-label-id]');
     const checkinButton =
         document.getElementById('home-checkin-button');
     const feedback =
         document.getElementById('home-checkin-feedback');
+    const streakText =
+        document.getElementById('home-streak-text');
     const addMoodTagButton =
         document.getElementById('add-mood-tag');
     const checkinModal =
         document.getElementById('checkin-modal');
     const checkinModalClose =
         document.getElementById('checkin-modal-close');
-    let selectedMood = null;
-    let previousFocus = null;
-    moodOptions.forEach(function (option) {
-        option.addEventListener('click', function () {
-            moodOptions.forEach(function (item) {
-                item.classList.remove('selected');
-                item.setAttribute(
-                    'aria-pressed',
-                    'false'
-                );
-            });
-            option.classList.add('selected');
-            option.setAttribute(
-                'aria-pressed',
-                'true'
-            );
-            selectedMood = option.dataset.mood;
-            feedback.textContent = '';
-        });
-    });
-    moodTags.forEach(function (tag) {
-        tag.addEventListener('click', function () {
-            const isSelected =
-                tag.classList.toggle('selected');
-            tag.setAttribute(
-                'aria-pressed',
-                String(isSelected)
-            );
-        });
-    });
     const moodDialog =
         document.getElementById('home-mood-dialog');
     const closeMoodDialog =
@@ -355,30 +290,67 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('finish-mood-dialog');
     const selectedExtraText =
         document.getElementById('home-selected-extra');
-    addMoodTagButton.addEventListener('click', function () {
-        moodDialog.showModal();
+    const chartBars =
+        document.getElementById('home-chart-bars');
+    const chartDescription =
+        document.getElementById('home-chart-description');
+
+    let skalaTerpilih =
+        document.querySelector('.home-mood-option.selected')?.dataset.skalaId ?? null;
+    let previousFocus = null;
+
+    moodOptions.forEach(function (option) {
+        option.addEventListener('click', function () {
+            moodOptions.forEach(function (item) {
+                item.classList.remove('selected');
+                item.setAttribute('aria-pressed', 'false');
+            });
+            option.classList.add('selected');
+            option.setAttribute('aria-pressed', 'true');
+            skalaTerpilih = option.dataset.skalaId;
+            feedback.textContent = '';
+        });
     });
-    function updateSelectedExtra() {
-        const selected = Array.from(
+
+    // Satu catatan mood boleh punya lebih dari satu label emosi,
+    // sesuai tabel catatan_mood_label_emosi.
+    semuaLabel.forEach(function (tag) {
+        tag.addEventListener('click', function () {
+            const terpilih = tag.classList.toggle('selected');
+            tag.setAttribute('aria-pressed', String(terpilih));
+            perbaruiLabelTerpilih();
+            feedback.textContent = '';
+        });
+    });
+
+    function labelTerpilih() {
+        return Array.from(
             document.querySelectorAll(
-                '.home-extra-mood-tag.selected'
+                '.home-mood-tag[data-label-id].selected'
             )
+        ).map(function (tag) {
+            return Number(tag.dataset.labelId);
+        });
+    }
+
+    function perbaruiLabelTerpilih() {
+        const tambahan = Array.from(
+            document.querySelectorAll('.home-extra-mood-tag.selected')
         ).map(function (tag) {
             return tag.textContent.trim();
         });
-        if (selected.length > 0) {
+        if (tambahan.length > 0) {
             selectedExtraText.hidden = false;
             selectedExtraText.textContent =
-                'Emosi tambahan: ' + selected.join(', ');
+                'Emosi tambahan: ' + tambahan.join(', ');
         } else {
             selectedExtraText.hidden = true;
             selectedExtraText.textContent = '';
         }
     }
-    document.querySelectorAll(
-    '.home-extra-mood-tag'
-    ).forEach(function (tag) {
-    tag.addEventListener('click', updateSelectedExtra);
+
+    addMoodTagButton.addEventListener('click', function () {
+        moodDialog.showModal();
     });
     closeMoodDialog.addEventListener('click', function () {
         moodDialog.close();
@@ -386,6 +358,7 @@ document.addEventListener('DOMContentLoaded', function () {
     finishMoodDialog.addEventListener('click', function () {
         moodDialog.close();
     });
+
     function openCheckinModal() {
         previousFocus = document.activeElement;
         checkinModal.hidden = false;
@@ -399,29 +372,74 @@ document.addEventListener('DOMContentLoaded', function () {
             previousFocus.focus();
         }
     }
+
     checkinButton.addEventListener('click', function () {
-        if (!selectedMood) {
+        if (!sudahLogin) {
             feedback.textContent =
-                'Silakan pilih emosimu terlebih dahulu.';
+                'Login dengan akunmu untuk menyimpan check-in.';
             return;
         }
-        feedback.textContent = '';
-        openCheckinModal();
+        if (!skalaTerpilih) {
+            feedback.textContent =
+                'Silakan pilih skala moodmu terlebih dahulu.';
+            return;
+        }
+        const label = labelTerpilih();
+        if (label.length === 0) {
+            feedback.textContent =
+                'Silakan pilih minimal satu label emosi.';
+            return;
+        }
+
+        checkinButton.disabled = true;
+        feedback.textContent = 'Menyimpan...';
+
+        fetch(urlCheckIn, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({
+                skala_id: skalaTerpilih,
+                label_emosi_id: label
+            })
+        }).then(function (response) {
+            return response.json().then(function (hasil) {
+                return { ok: response.ok, hasil: hasil };
+            });
+        }).then(function (balasan) {
+            if (!balasan.ok) {
+                feedback.textContent =
+                    balasan.hasil.pesan ||
+                    balasan.hasil.message ||
+                    'Check in gagal disimpan.';
+                checkinButton.disabled = false;
+                return;
+            }
+            feedback.textContent = '';
+            streakText.textContent =
+                balasan.hasil.streak + ' Days Streak';
+            checkinButton.textContent = 'Perbarui check in';
+            checkinButton.disabled = false;
+            openCheckinModal();
+            muatTren();
+        }).catch(function () {
+            feedback.textContent =
+                'Tidak bisa terhubung ke server.';
+            checkinButton.disabled = false;
+        });
     });
-    checkinModalClose.addEventListener(
-        'click',
-        function () {
+
+    checkinModalClose.addEventListener('click', function () {
+        closeCheckinModal();
+    });
+    checkinModal.addEventListener('click', function (event) {
+        if (event.target === checkinModal) {
             closeCheckinModal();
         }
-    );
-    checkinModal.addEventListener(
-        'click',
-        function (event) {
-            if (event.target === checkinModal) {
-                closeCheckinModal();
-            }
-        }
-    );
+    });
     document.addEventListener('keydown', function (event) {
         if (checkinModal.hidden) {
             return;
@@ -435,6 +453,57 @@ document.addEventListener('DOMContentLoaded', function () {
             checkinModalClose.focus();
         }
     });
+
+    function gambarGrafik(harian) {
+        chartBars.innerHTML = '';
+        harian.forEach(function (hari) {
+            const kolom = document.createElement('div');
+            kolom.className = 'home-chart-day';
+
+            if (hari.nilai !== null) {
+                const batang = document.createElement('span');
+                batang.className = 'home-chart-bar';
+                batang.style.height =
+                    Math.round(hari.nilai * 21) + 'px';
+                kolom.appendChild(batang);
+            }
+
+            const label = document.createElement('span');
+            label.className = 'home-chart-day-label';
+            label.textContent = hari.hari;
+            kolom.appendChild(label);
+
+            chartBars.appendChild(kolom);
+        });
+    }
+
+    function muatTren() {
+        fetch(urlTren, {
+            headers: { 'Accept': 'application/json' }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('gagal');
+            }
+            return response.json();
+        }).then(function (tren) {
+            gambarGrafik(tren.harian);
+            chartDescription.textContent = tren.ringkasan;
+        }).catch(function () {
+            chartDescription.textContent =
+                'Tren emosi belum bisa ditampilkan.';
+        });
+    }
+
+    perbaruiLabelTerpilih();
+    if (sudahLogin) {
+        muatTren();
+    } else {
+        gambarGrafik(['S', 'S', 'R', 'K', 'J', 'S', 'M'].map(function (hari) {
+            return { hari: hari, nilai: null };
+        }));
+        chartDescription.textContent =
+            'Login dengan akunmu untuk melihat tren emosi.';
+    }
 });
 </script>
 

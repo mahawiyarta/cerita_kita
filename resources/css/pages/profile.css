@@ -18,7 +18,8 @@
 }
 .profile-header {
     flex-shrink: 0;
-    min-height: 78px;
+    min-height: 89px;
+    padding-top: 27px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -27,14 +28,14 @@
 .profile-header h1 {
     margin: 0;
     color: #111111;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 600;
     line-height: 24px;
 }
 .profile-content {
     flex: 1;
     min-height: 0;
-    padding: 0 14px 24px;
+    padding: 0 20px 24px;
     overflow-y: auto;
     overscroll-behavior: contain;
     background-color: #FFFFFF;
@@ -47,7 +48,7 @@
     min-height: 116px;
     display: flex;
     align-items: center;
-    padding: 16px 18px;
+    padding: 20px;
     border-radius: 24px;
     background-color: #EEF6EF;
     overflow: hidden;
@@ -55,10 +56,10 @@
 }
 .profile-decoration {
     position: absolute;
-    right: 0;
+    right: -10px;
     bottom: 0;
-    width: 96px;
-    height: 110px;
+    width: 125px;
+    height: 125px;
     object-fit: contain;
     object-position: right bottom;
     pointer-events: none;
@@ -70,11 +71,11 @@
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
 }
 .profile-avatar {
-    width: 70px;
-    height: 70px;
+    width: 74px;
+    height: 74px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -83,8 +84,8 @@
 }
 .profile-avatar img {
     display: block;
-    width: 70px;
-    height: 70px;
+    width: 74px;
+    height: 74px;
     object-fit: contain;
 }
 .profile-user-info {
@@ -94,31 +95,31 @@
 .profile-user-name {
     margin: 0 0 3px;
     color: #111111;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
     line-height: 22px;
 }
 .profile-user-email {
     margin: 0 0 7px;
     color: #788697;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
     line-height: 17px;
     overflow-wrap: anywhere;
 }
 .profile-edit-button {
-    min-height: 29px;
+    min-height: 32px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    padding: 5px 13px;
+    padding: 5px 15px;
     border: 1px solid #315F43;
     border-radius: 20px;
     background-color: #FFFFFF;
     color: #315F43;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     box-sizing: border-box;
 }
@@ -133,8 +134,8 @@
 }
 .profile-menu-card {
     width: 100%;
-    margin-top: 3px;
-    padding: 17px 18px 12px;
+    margin-top: 0;
+    padding: 20px 17px 17px;
     border: 1px solid #F0F1F1;
     border-radius: 22px;
     background-color: #FFFFFF;
@@ -143,7 +144,7 @@
 .profile-section-title {
     margin: 0 0 12px;
     color: #0D1C2E;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     line-height: 22px;
 }
@@ -153,11 +154,11 @@
 }
 .profile-menu-item {
     width: 100%;
-    min-height: 66px;
+    min-height: 71px;
     display: flex;
     align-items: center;
-    gap: 18px;
-    padding: 13px 7px;
+    gap: 12px;
+    padding: 12px 0;
     border-bottom: 1px solid #F6F6F6;
     color: #111111;
     text-decoration: none;
@@ -167,8 +168,8 @@
     border-bottom: none;
 }
 .profile-menu-icon {
-    width: 34px;
-    height: 34px;
+    width: 46px;
+    height: 46px;
     flex-shrink: 0;
     object-fit: contain;
 }
@@ -176,13 +177,13 @@
     flex: 1;
     min-width: 0;
     color: #111111;
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 500;
-    line-height: 20px;
+    line-height: 21.75px;
 }
 .profile-menu-arrow {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
     object-fit: contain;
 }
@@ -200,7 +201,7 @@ a.profile-menu-item:focus-visible {
 }
 .profile-bottom-nav {
     flex-shrink: 0;
-    min-height: 70px;
+    min-height: 72px;
     display: flex;
     align-items: center;
     justify-content: space-around;
@@ -220,16 +221,16 @@ a.profile-menu-item:focus-visible {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 0;
     color: #777777;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 400;
     line-height: 16px;
     text-decoration: none;
 }
 .profile-nav-item img {
-    width: 24px;
-    height: 24px;
+    width: 32px;
+    height: 32px;
     display: block;
     object-fit: contain;
 }
@@ -259,15 +260,31 @@ a.profile-menu-item:focus-visible {
         height: 60px;
     }
     .profile-user-email {
-        font-size: 11px;
+        font-size: 13px;
     }
     .profile-menu-card {
         padding-left: 14px;
         padding-right: 14px;
     }
 }
-.profile-menu-card .profile-menu-item:first-child
-.profile-menu-icon[src*="myjournal.svg"] {
-    width: 25px;
-    height: 25px;
+
+.profile-avatar.has-photo img { border-radius: 50%; object-fit: cover; }
+.profile-user-name { overflow-wrap: anywhere; line-height: 25px; }
+.profile-menu-item { text-align: left; cursor: pointer; }
+.profile-setting-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #f2f7f3; }
+.profile-active { color: #355e43; font-size: 12px; font-weight: 600; }
+.profile-logout { margin-top: 8px; }
+.profile-logout button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 54px;
+    gap: 10px;
+    border: 1px solid #ef4444;
+    border-radius: 16px;
+    font-size: 15px;
+    color: #dc2626;
+    font-weight: 600;
+    cursor: pointer;
 }

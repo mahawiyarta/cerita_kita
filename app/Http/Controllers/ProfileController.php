@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PengaturanPrivasi;
 use App\Models\Profil;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,19 +18,25 @@ class ProfileController extends Controller
     public function show(Request $request): View
     {
         $account = $request->user();
-        if (! $account instanceof \Illuminate\Database\Eloquent\Model || $account->getTable() !== 'akun_pengguna') {
+        if (! $account instanceof Model || $account->getTable() !== 'akun_pengguna') {
             return $this->profilAnonim();
         }
 
-        $anonymous = $request->session()->get('is_anonymous') ||
-            (PengaturanPrivasi::query()->where('akun_id', $account->getAuthIdentifier())
-                ->where('mode_anonim', true)->exists());
-
-        if ($anonymous) {
+        if ($this->isAnonymous($request)) {
             return $this->profilAnonim();
         }
+
+        $history = $request->query('panel') === 'chat'
+            ? DB::table('pesan')->join('percakapan_ai', 'pesan.percakapan_id', '=', 'percakapan_ai.id')
+                ->where('percakapan_ai.akun_id', $account->getAuthIdentifier())
+                ->orderByDesc('pesan.created_at')->orderByDesc('pesan.id')
+                ->get(['pesan.isi', 'pesan.pengirim', 'pesan.created_at'])
+            : null;
 
         return view('profile', [
+            'history' => $history,
+            'notifications' => DB::table('notifikasi')->where('akun_id', $account->getAuthIdentifier())
+                ->orderByDesc('created_at')->limit(20)->get(['isi', 'created_at']),
             'name' => $account->nama,
             'email' => $account->email,
             'profilePhoto' => Profil::query()->where('akun_id', $account->getAuthIdentifier())->value('foto_path'),
@@ -39,11 +46,17 @@ class ProfileController extends Controller
 
     public function edit(Request $request): View
     {
-        return view('profile-edit', ['name' => $request->user()->nama]);
+        abort_if($this->isAnonymous($request), 403);
+
+        return view('profile-edit', [
+            'name' => $request->user()->nama,
+            'profilePhoto' => Profil::query()->where('akun_id', $request->user()->getAuthIdentifier())->value('foto_path'),
+        ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
+        abort_if($this->isAnonymous($request), 403);
         $data = $this->validate($request);
         $account = $request->user();
         $disk = Storage::disk('local');
@@ -82,10 +95,18 @@ class ProfileController extends Controller
 
     public function photo(Request $request): StreamedResponse
     {
+        abort_if($this->isAnonymous($request), 403);
         $photo = Profil::query()->where('akun_id', $request->user()->getAuthIdentifier())->value('foto_path');
         abort_unless($photo && Storage::disk('local')->exists($photo), 404);
 
         return Storage::disk('local')->response($photo, headers: ['Cache-Control' => 'private, no-store']);
+    }
+
+    private function isAnonymous(Request $request): bool
+    {
+        return $request->session()->get('is_anonymous') ||
+            PengaturanPrivasi::query()->where('akun_id', $request->user()->getAuthIdentifier())
+                ->where('mode_anonim', true)->exists();
     }
 
     private function profilAnonim(): View
@@ -95,6 +116,8 @@ class ProfileController extends Controller
             'email' => null,
             'profilePhoto' => null,
             'anonymous' => true,
+            'history' => null,
+            'notifications' => collect(),
         ]);
     }
 

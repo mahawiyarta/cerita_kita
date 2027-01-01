@@ -13,10 +13,14 @@ use Illuminate\View\View;
 // Dikerjakan oleh: Asha
 class ReviewController extends Controller
 {
-    public function create(Request $request, int $id): View
+    public function create(Request $request, int $id): View|RedirectResponse
     {
         $session = SesiKonsultasi::query()->with('psikolog')->findOrFail($id);
-        $this->authorizeReview($request, $session);
+        try {
+            $this->authorizeReview($request, $session);
+        } catch (ValidationException $error) {
+            return redirect()->route('sesi-saya', ['tab' => 'selesai'])->withErrors($error->errors());
+        }
 
         return view('reviews.create', compact('session'));
     }

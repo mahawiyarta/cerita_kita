@@ -6,8 +6,12 @@ use App\Models\JadwalPsikolog;
 use App\Models\SesiKonsultasi;
 use App\Models\SlotWaktu;
 use App\Models\Ulasan;
+use App\Services\ConsultationBookingService;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,12 +32,19 @@ class SessionController extends Controller
             }
         }
 
+        if ($id = $request->session()->get('cancelled_session_id')) {
+            $session = $this->ownedSessions($request)->with('psikolog')->find($id);
+            if ($session) {
+                return view('sessions.cancelled', ['session' => $this->present($session)]);
+            }
+        }
+
         if ($request->session()->get('review_submitted')) {
             return view('reviews.thanks');
         }
 
         $tab = $request->query('tab') === 'selesai' ? 'selesai' : 'mendatang';
-        $sessions = $this->ownedSessions($request)->with('psikolog')
+        $sessions = $this->ownedSessions($request)->with('psikolog')->withExists('ulasan')
             ->orderBy('waktu_mulai')->get()
             ->map(fn (SesiKonsultasi $session) => $this->present($session))
             ->where('tab', $tab);
@@ -43,33 +54,48 @@ class SessionController extends Controller
 
     public function show(Request $request, int $id): View|RedirectResponse
     {
-        $session = $this->ownedSessions($request)->with('psikolog')->find($id);
+        $session = $this->ownedSessions($request)
+            ->with(['psikolog' => fn ($query) => $query->withAvg('ulasan', 'rating')])
+            ->withExists('ulasan')
+            ->find($id);
 
         if ($session === null) {
             return redirect()->route('sesi-saya')->withErrors(['sesi' => 'Sesi tidak dapat ditampilkan.']);
         }
 
-        return view('detail-sesi', ['session' => $this->present($session)]);
+        return view('detail-sesi', [
+            'session' => $this->present($session),
+            'rating' => $session->psikolog->ulasan_avg_rating,
+            'note' => DB::table('catatan_sesi')->where('sesi_id', $session->id)->value('isi'),
+        ]);
     }
 
-    public function editReschedule(Request $request, int $id): View
+    public function editReschedule(Request $request, int $id): View|RedirectResponse
     {
         $session = $this->ownedSessions($request)->findOrFail($id);
-        $this->validasiPembatalan($session);
+        if (! $this->canChange($session)) {
+            return redirect()->route('sesi-saya')->withErrors(['sesi' => 'Sesi ini sudah tidak bisa diubah.']);
+        }
+        // UC 6.4 menangani kedaluwarsa pembayaran setelah layanan pemesanan tersedia.
+        if (class_exists(ConsultationBookingService::class)) {
+            app(ConsultationBookingService::class)->expireDue();
+        }
+
+        $held = $request->session()->get("reschedule_slots.$id");
         $slots = $this->slotsFor($session)
             ->where('tanggal', '>=', now('Asia/Jakarta')->toDateString())
+            ->whereNotIn('id', $this->occupiedSlots())
             ->orderBy('tanggal')->orderBy('jam_mulai')->get()
-            ->filter(fn (SlotWaktu $slot) => $this->canHold($session, $slot));
-        $held = $request->session()->get("reschedule_slots.$id");
+            ->filter(fn (SlotWaktu $slot) => $this->canHold($session, $slot, $held));
         $selected = $held ? $slots->firstWhere('id', $held) : null;
 
         $query = $request->validate(['date' => ['nullable', 'date_format:Y-m-d']]);
         $date = $query['date'] ?? $selected?->tanggal ?? $slots->first()?->tanggal ?? now('Asia/Jakarta')->toDateString();
         $day = CarbonImmutable::parse($date, 'Asia/Jakarta');
         $month = $day->startOfMonth();
-        $first = $month->startOfWeek(\Carbon\CarbonInterface::MONDAY);
-        $last = $month->endOfMonth()->endOfWeek(\Carbon\CarbonInterface::SUNDAY);
-        $days = iterator_to_array(\Carbon\CarbonPeriod::create($first, $last));
+        $first = $month->startOfWeek(CarbonInterface::MONDAY);
+        $last = $month->endOfMonth()->endOfWeek(CarbonInterface::SUNDAY);
+        $days = iterator_to_array(CarbonPeriod::create($first, $last));
         $availableDates = $slots->pluck('tanggal')->unique()->flip();
 
         return view('sessions.reschedule', [
@@ -79,18 +105,16 @@ class SessionController extends Controller
         ]);
     }
 
-    public function holdRescheduleSlot(Request $request, int $id): RedirectResponse
+    public function holdRescheduleSlot(Request $request, int $id): RedirectResponse|JsonResponse
     {
         $data = $request->validate(['slot_id' => ['required', 'integer']]);
         $previous = $request->session()->get("reschedule_slots.$id");
 
         DB::transaction(function () use ($request, $id, $data, $previous) {
-            $session = $this->ownedSessions($request)->lockForUpdate()->findOrFail($id);
-            $this->validasiPembatalan($session);
-            $ids = array_filter([$data['slot_id'], $previous]);
-            $slots = $this->slotsFor($session)->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            [$session, $slots] = $this->lockSchedule($request, $id, [$data['slot_id'], $previous]);
             $slot = $slots->get($data['slot_id']);
-            if (! $slot || ! $this->canHold($session, $slot)) {
+            if (! $slot || ! $this->canHold($session, $slot, $previous) ||
+                $this->occupiedSlots()->where('slot_waktu_id', $slot->id)->exists()) {
                 throw ValidationException::withMessages(['slot_id' => 'Jadwal baru tidak tersedia.']);
             }
 
@@ -105,6 +129,9 @@ class SessionController extends Controller
         }, 3);
 
         $request->session()->put("reschedule_slots.$id", (int) $data['slot_id']);
+        if ($request->expectsJson()) {
+            return response()->json(['slot_id' => (int) $data['slot_id']]);
+        }
 
         return redirect()->route('sesi-saya.edit-reschedule', $id);
     }
@@ -116,17 +143,14 @@ class SessionController extends Controller
         DB::transaction(function () use ($request, $id, $data) {
             $account = $request->user();
             $account->newQuery()->lockForUpdate()->findOrFail($account->getAuthIdentifier());
-            $session = $this->ownedSessions($request)->lockForUpdate()->findOrFail($id);
-            $this->validasiPembatalan($session);
-            $slots = $this->slotsFor($session)
-                ->whereIn('id', [$session->slot_waktu_id, $data['slot_id']])
-                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            [$session, $slots] = $this->lockSchedule($request, $id, [$data['slot_id']]);
             $old = $slots->get($session->slot_waktu_id);
             $new = $slots->get($data['slot_id']);
 
-            if (! $old || ! $new || $old->id === $new->id ||
+            if (! $old || $old->status !== 'terpesan' || ! $new || $old->id === $new->id ||
                 (int) $request->session()->get("reschedule_slots.$id") !== (int) $new->id ||
-                ! $this->heldBy($new, $session) || ! $this->canHold($session, $new)) {
+                ! $this->heldBy($new, $session) || ! $this->canHold($session, $new, $new->id) ||
+                $this->occupiedSlots()->where('slot_waktu_id', $new->id)->exists()) {
                 throw ValidationException::withMessages(['slot_id' => 'Jadwal baru tidak tersedia.']);
             }
 
@@ -150,26 +174,33 @@ class SessionController extends Controller
         return redirect()->route('sesi-saya')->with('rescheduled_session_id', $id);
     }
 
-    public function cancel(Request $request, int $id): View
+    public function cancel(Request $request, int $id): RedirectResponse
     {
         $request->validate(['konfirmasi' => ['accepted']]);
 
-        $session = DB::transaction(function () use ($request, $id) {
-            $session = $this->ownedSessions($request)->lockForUpdate()->findOrFail($id);
-            $this->validasiPembatalan($session);
-            $slot = SlotWaktu::query()->lockForUpdate()->findOrFail($session->slot_waktu_id);
+        DB::transaction(function () use ($request, $id) {
+            $heldId = $request->session()->get("reschedule_slots.$id");
+            [$session, $slots] = $this->lockSchedule($request, $id, [$heldId]);
+            $slot = $slots->get($session->slot_waktu_id);
+            if (! $slot || $slot->status !== 'terpesan') {
+                throw ValidationException::withMessages(['sesi' => 'Slot sesi sudah berubah. Muat ulang daftar sesi.']);
+            }
             $session->forceFill(['status' => 'Dibatalkan'])->save();
             $this->releaseSlot($slot);
-
-            return $session;
+            $held = $slots->get($heldId);
+            if ($held && $this->heldBy($held, $session)) {
+                $this->releaseSlot($held);
+            }
         }, 3);
 
-        return view('sessions.cancelled', ['session' => $this->present($session)]);
+        $request->session()->forget("reschedule_slots.$id");
+
+        return redirect()->route('sesi-saya', ['tab' => 'selesai'])->with('cancelled_session_id', $id);
     }
 
     private function validasiPembatalan(SesiKonsultasi $session): void
     {
-        if (! $this->isUpcoming($session) || in_array(strtolower($session->status), ['selesai', 'dibatalkan'], true)) {
+        if (! $this->canChange($session)) {
             throw ValidationException::withMessages(['sesi' => 'Sesi ini sudah tidak bisa diubah.']);
         }
     }
@@ -185,14 +216,38 @@ class SessionController extends Controller
             JadwalPsikolog::query()->select('id')->where('psikolog_id', $session->psikolog_id));
     }
 
-    private function canHold(SesiKonsultasi $session, SlotWaktu $slot): bool
+    private function occupiedSlots(): Builder
     {
-        $available = $slot->status === 'tersedia' || $this->heldBy($slot, $session) ||
+        return SesiKonsultasi::query()->select('slot_waktu_id')
+            ->whereRaw('lower(status) not in (?, ?)', ['dibatalkan', 'selesai']);
+    }
+
+    private function lockSchedule(Request $request, int $id, array $slotIds): array
+    {
+        $initial = $this->ownedSessions($request)->findOrFail($id);
+        $slotIds[] = $initial->slot_waktu_id;
+        // Ikuti urutan kunci UC 6.4 dan periksa ulang sesi setelah slot terkunci.
+        $slots = $this->slotsFor($initial)->whereIn('id', array_filter($slotIds))
+            ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        $session = $this->ownedSessions($request)->lockForUpdate()->findOrFail($id);
+        $this->validasiPembatalan($session);
+        if ($session->slot_waktu_id !== $initial->slot_waktu_id || $session->psikolog_id !== $initial->psikolog_id) {
+            throw ValidationException::withMessages(['sesi' => 'Jadwal berubah. Muat ulang daftar sesi.']);
+        }
+
+        return [$session, $slots];
+    }
+
+    private function canHold(SesiKonsultasi $session, SlotWaktu $slot, ?int $heldId): bool
+    {
+        $available = $slot->status === 'tersedia' ||
+            ((int) $slot->id === $heldId && $this->heldBy($slot, $session)) ||
             ($slot->status === 'ditahan' && $slot->ditahan_sampai &&
-                CarbonImmutable::parse($slot->ditahan_sampai, 'Asia/Jakarta')->lte(now('Asia/Jakarta')));
+                CarbonImmutable::parse($slot->getRawOriginal('ditahan_sampai'), 'Asia/Jakarta')->lte(now('Asia/Jakarta')));
 
         return $available && $slot->id !== $session->slot_waktu_id &&
             $this->slotStart($slot)->gt(now('Asia/Jakarta')) &&
+            $this->slotEnd($slot)->gt($this->slotStart($slot)) &&
             $this->slotStart($slot)->diffInMinutes($this->slotEnd($slot)) ===
                 $session->waktu_mulai->diffInMinutes($session->waktu_selesai);
     }
@@ -200,23 +255,30 @@ class SessionController extends Controller
     private function heldBy(SlotWaktu $slot, SesiKonsultasi $session): bool
     {
         return $slot->status === 'ditahan' && (int) $slot->ditahan_oleh === (int) $session->pengguna_id &&
-            $slot->ditahan_sampai && CarbonImmutable::parse($slot->ditahan_sampai, 'Asia/Jakarta')->gt(now('Asia/Jakarta'));
+            $slot->ditahan_sampai && CarbonImmutable::parse($slot->getRawOriginal('ditahan_sampai'), 'Asia/Jakarta')->gt(now('Asia/Jakarta'));
     }
 
     private function slotStart(SlotWaktu $slot): CarbonImmutable
     {
-        return CarbonImmutable::parse($slot->tanggal . ' ' . $slot->jam_mulai, 'Asia/Jakarta');
+        return CarbonImmutable::parse($slot->tanggal.' '.$slot->jam_mulai, 'Asia/Jakarta');
     }
 
     private function slotEnd(SlotWaktu $slot): CarbonImmutable
     {
-        return CarbonImmutable::parse($slot->tanggal . ' ' . $slot->jam_selesai, 'Asia/Jakarta');
+        return CarbonImmutable::parse($slot->tanggal.' '.$slot->jam_selesai, 'Asia/Jakarta');
+    }
+
+    private function canChange(SesiKonsultasi $session): bool
+    {
+        return $this->isUpcoming($session) &&
+            ! in_array(strtolower($session->status), ['menunggu pembayaran', 'menunggu konfirmasi'], true);
     }
 
     private function isUpcoming(SesiKonsultasi $session): bool
     {
-        return CarbonImmutable::parse($session->getRawOriginal('waktu_mulai'), 'Asia/Jakarta')
-            ->gt(now('Asia/Jakarta'));
+        return ! in_array(strtolower($session->status), ['selesai', 'dibatalkan'], true) &&
+            CarbonImmutable::parse($session->getRawOriginal('waktu_mulai'), 'Asia/Jakarta')
+                ->gt(now('Asia/Jakarta'));
     }
 
     private function releaseSlot(SlotWaktu $slot): void
@@ -226,21 +288,22 @@ class SessionController extends Controller
 
     private function present(SesiKonsultasi $session): array
     {
-        $active = $this->isUpcoming($session) &&
-            ! in_array(strtolower($session->status), ['selesai', 'dibatalkan'], true);
+        $active = $this->isUpcoming($session);
 
         return [
             'id' => $session->id,
             'psikolog' => $session->psikolog->nama,
-            'jadwal' => $session->waktu_mulai->locale('id')->translatedFormat('j F Y') .
-                ', ' . $session->waktu_mulai->format('H:i') . ' WIB',
+            'tanggal' => $session->waktu_mulai->locale('id')->translatedFormat('l, j F Y'),
+            'jam' => $session->waktu_mulai->format('H:i').' WIB',
             'jenis' => $session->jenis_sesi,
-            'waktu_detail' => $session->waktu_mulai->format('H:i') . ' → ' . $session->waktu_selesai->format('H:i') . ' WIB',
+            'waktu_detail' => $session->waktu_mulai->format('H:i').' → '.$session->waktu_selesai->format('H:i').' WIB',
             'lokasi' => [strtolower($session->jenis_sesi) === 'online' ? 'Daring' : $session->psikolog->lokasi_praktik],
-            'durasi' => (int) $session->waktu_mulai->diffInMinutes($session->waktu_selesai) . ' Menit',
+            'durasi' => (int) $session->waktu_mulai->diffInMinutes($session->waktu_selesai).' Menit',
             'status' => $session->status,
+            'canChange' => $this->canChange($session),
             'tab' => $active ? 'mendatang' : 'selesai',
-            'reviewable' => strtolower($session->status) === 'selesai',
+            'reviewable' => strtolower($session->status) === 'selesai' && ! $session->ulasan_exists,
+            'reviewed' => (bool) $session->ulasan_exists,
         ];
     }
 }

@@ -62,12 +62,13 @@
 .asha-calendar-head a { display: grid; place-items: center; width: 26px; height: 28px; }
 .asha-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; gap: 4px; margin-top: 14px; font-size: 12px; }
 .asha-calendar-grid > * { min-height: 36px; display: grid; place-items: center; }
+.asha-weekday { min-height: 24px; font-weight: 700; }
 .asha-weekday, .asha-outside, .asha-calendar-grid [aria-disabled] { color: #8ca99b; }
 .asha-calendar-grid [aria-current='date'] { background: #e7f3ea; border-radius: 8px; font-weight: 700; }
 .asha-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; font-size: 12px; }
 .asha-slot, .asha-rating label { position: relative; cursor: pointer; }
 .asha-slot input, .asha-rating input { position: absolute; opacity: 0; }
-.asha-slot span { display: flex; justify-content: center; padding: 6px; border: 1px solid #d0e2d5; border-radius: 8px; white-space: nowrap; }
+.asha-slot span { display: flex; justify-content: center; padding: 6px; font-weight: 600; border: 1px solid #d0e2d5; border-radius: 8px; white-space: nowrap; }
 .asha-slot input:checked + span { background: #e7f3ea; }
 .asha-slot input:focus-visible + span, .asha-rating label:has(input:focus-visible) { outline: 2px solid #355e43; }
 .asha-slot-title { margin-top: 28px; font: 600 12px/16px var(--font-modal); }
@@ -89,7 +90,7 @@
 
 .asha-review-input { margin-top: 20px; min-height: 215px; width: 100%; padding: 24px; border: 1px solid #d0e2d5; border-radius: 8px; font-size: 12px; resize: vertical; }
 .asha-thanks { text-align: center; }
-.asha-thanks img { margin: clamp(40px, 18vh, 163px) auto 56px; }
+.asha-thanks img { margin: clamp(40px, 12svh, 96px) auto 20px; }
 .asha-thanks h1 { font-size: 20px; font-weight: 600; }
 .asha-modal {
     width: min(353px, calc(100% - 24px)); max-height: calc(100svh - 24px);
@@ -107,7 +108,7 @@
 .asha-cancelled { background: #f6f9fa; font-family: var(--font-modal); text-align: center; }
 .asha-cancelled h1 { font-size: 18px; color: #355e43; font-weight: 700; }
 .asha-cancelled h2 { font-size: 20px; font-weight: 700; }
-.asha-cancelled-hero { margin: 16px auto 6px; }
+.asha-cancelled-hero { margin: 12px auto 4px; }
 .asha-cancelled p { font-size: 14px; line-height: 23px; color: #414942; }
 .asha-cancel-panel { display: flex; align-items: flex-start; gap: 16px; text-align: left; margin-top: 16px; padding: 16px; border-radius: 12px; background: #fff; border: 1px solid #e4ede7; }
 .asha-cancel-panel img { flex: none; }
@@ -115,47 +116,48 @@
 .asha-cancel-panel-help h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
 .asha-inline-link { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #355e43; }
 .asha-cancelled .asha-footer { display: grid; gap: 8px; }
-.asha-cancelled .asha-primary, .asha-cancelled .asha-outline { border-radius: 99px; }
+.asha-cancelled .asha-content { padding-top: 19px; }
+.asha-cancelled .asha-primary, .asha-cancelled .asha-outline { border-radius: 99px; font: 400 16px/24px var(--font-modal); }
+.asha-cancelled .asha-primary { background: #355e43; }
 .asha-cancelled .asha-return { padding-top: 14px; color: #687c8f; }
 .asha-export { max-width: 390px; color: #111815; }
 .asha-export .asha-content { padding: 50px 24px 36px; }
+.asha-export .asha-content > .asha-footer { margin-inline: 2px; }
 .asha-export-back { align-self: flex-start; padding: 4px; }
-.asha-export-hero { text-align: center; margin: 0 0 24px; }
-.asha-export-hero img { margin: 0 auto 14px; }
-.asha-export-hero h1 { font-size: 24px; font-weight: 700; }
-.asha-export-hero p { margin-top: 12px; color: #38413c; font-size: 14px; line-height: 24px; }
+.asha-export-hero { text-align: center; margin: -8px 0 36px; }
+.asha-export-hero img { margin: 0 auto 16px; }
+.asha-export-hero h1 { font-size: 23px; line-height: 1.4; font-weight: 700; }
+.asha-export-hero p { margin-top: 16px; color: #343a36; font-size: 15px; line-height: 1.7; padding-inline: 8px; }
 .asha-export-group { border: 1px solid #dfe5e1; border-radius: 14px; overflow: hidden; }
-.asha-export-row { display: flex; min-height: 72px; gap: 18px; align-items: center; padding: 12px 20px; }
+.asha-export-row { display: flex; min-height: 84px; gap: 22px; align-items: center; padding: 12px 24px; }
 .asha-export-row + .asha-export-row { border-top: 1px solid #dfe5e1; }
 .asha-export-row img { flex: none; }
-.asha-export-row strong { display: block; font-size: 14px; font-weight: 700; }
+.asha-export-row strong { display: block; font-size: 15px; font-weight: 700; }
 .asha-export-row small { color: #38413c; font-size: 12px; }
 .asha-export .asha-primary, .asha-export .asha-outline { min-height: 58px; border-radius: 12px; }
-.asha-export .asha-primary { background: #2e7a35; }
-.asha-export .asha-outline { color: #2e7a35; border-color: #83b087; }
-.asha-export-result { background: #eff6f0; border: 0; }
+.asha-export .asha-primary { background: #2e7d37; }
+.asha-export .asha-outline { color: #2e7d37; border-color: #83b087; }
+.asha-export-result { background: #f1f8f2; border: 0; }
 .asha-export-result .asha-export-row + .asha-export-row { border: 0; }
-.asha-export-options { display: grid; gap: 5px; }
+.asha-export-options { display: grid; gap: 4px; }
 .asha-export-options label { border: 1px solid #dfe5e1; border-radius: 14px; cursor: pointer; }
-.asha-export-options input { accent-color: #2e7a35; }
-.asha-export-formats { margin-top: 20px; }
-.asha-export-formats label { margin-top: 5px; display: block; border: 1px solid #dfe5e1; border-radius: 14px; padding: 12px 18px; }
+
 .asha-anonymous { background: #f3f5f4; justify-content: center; }
 .asha-anonymous .asha-modal { position: static; box-shadow: 0 8px 24px rgb(0 0 0 / 5%); }
 .asha-anonymous form { text-align: left; margin-top: 16px; font-size: 13px; }
 .asha-anonymous input[type='password'] { display: block; width: 100%; border: 1px solid #d0e2d5; border-radius: 8px; padding: 10px; margin: 6px 0 10px; }
 
-.asha-export-hero p { font-size: 15px; }
 .asha-export-emblem {
     box-sizing: content-box;
-    padding: 24px;
+    padding: 22px;
     border-radius: 50%;
-    background: #e6f5ec;
+    background: #eaf8ef;
 }
-.asha-export-emblem-large { padding: 32px; }
+.asha-export-emblem-large { padding: 26px; }
 .asha-cancelled-hero { width: 140px; height: auto; }
 .asha-calendar-head, .asha-calendar-grid, .asha-slots { font-family: var(--font-secondary); }
 .asha-review .asha-content { padding-top: 30px; padding-inline: 24px; }
+.asha-review .asha-footer { margin-inline: -4px; }
 .asha-thanks .asha-success-copy { margin-top: 24px; }
 .asha-modal form .asha-primary, .asha-modal form .asha-outline { border-radius: 9px; min-height: 32px; font: 600 12px/16px var(--font-modal); }
 .asha-anonymous form .asha-primary { min-height: 40px; font-size: 16px; }
@@ -170,11 +172,8 @@
 .asha-shield-icon { width: 64px; height: 64px; background: #eaf4f6; }
 .asha-anonymous h1 { margin-top: 22px; font-size: 18px; line-height: 24px; font-weight: 600; }
 .asha-review .asha-rating { margin: 40px 0 45px; }
-.asha-thanks img { margin: clamp(40px, 12vh, 106px) auto 22px; }
-.asha-export-complete .asha-content { padding-top: 90px; padding-bottom: 60px; }
-.asha-export-complete .asha-export-hero { margin-top: 0; }
-.asha-export-emblem { padding: 22px; }
-.asha-export-emblem-large { padding: 26px; }
+.asha-export-complete .asha-content { padding-top: 90px; padding-bottom: 61px; }
+.asha-export-complete .asha-export-hero { margin: 0 0 28px; }
 .asha-confirm-card li img[src$='.svg'] { width: auto; height: auto; }
 .asha-confirm-rating {
     display: flex;
@@ -189,3 +188,102 @@
     font: 600 12px/16px var(--font-modal);
 }
 .asha-confirm-rating img { width: auto; height: auto; border-radius: 0; }
+
+.asha-export-select .asha-export-hero { margin-bottom: 12px; }
+.asha-export-select .asha-export-hero p { margin-top: 14px; font-size: 14px; }
+.asha-export-options label { position: relative; min-height: 74px; padding: 10px 13px; gap: 18px; }
+.asha-export-options small { font-size: 11.5px; }
+.asha-export-formats { margin: 21px 10px 0; font-size: 15px; }
+.asha-export-formats legend { margin-bottom: 5px; }
+.asha-export-formats label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 50px;
+    padding: 0 19px;
+    margin-top: 4px;
+    border: 1px solid #dfe5e1;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.asha-export-options input, .asha-export-formats input { position: absolute; opacity: 0; }
+.asha-export label:has(input:focus-visible) { outline: 2px solid #2e7d37; }
+.export-check, .export-radio {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 25px;
+    height: 25px;
+    border: 2px solid #e4e8e4;
+    border-radius: 5px;
+}
+.export-radio { width: 24px; height: 24px; border-radius: 50%; }
+.asha-export input:checked + .export-check { background: #2e7d37; border: 0; }
+.asha-export input:checked + .export-radio { border: 0; }
+.asha-export input:not(:checked) + span img { visibility: hidden; }
+.asha-export-result { padding: 14px 0; }
+.asha-export-result .asha-export-row { min-height: 69px; gap: 24px; }
+.asha-export-result strong, .asha-export-result small { font-size: 14px; }
+.asha-export-result .asha-export-row:last-child small { color: #2e7d37; font-weight: 600; }
+.asha-export .asha-primary, .asha-export .asha-outline { box-shadow: 0 2px 4px #00000012; }
+#export-progress, .export-download-dialog {
+    margin: auto;
+    text-align: center;
+    color: #101510;
+    background: white;
+    border-radius: 26px;
+    max-height: 100svh;
+}
+#export-progress::backdrop, .export-download-dialog::backdrop { background: #0009; }
+#export-progress { width: min(390px, 100%); min-height: min(844px, 100svh); padding: 0 32px 36px; }
+.export-illustration { width: 208px; height: 208px; margin: min(222px, 26svh) auto 28px; position: relative; }
+.export-illustration > * { position: absolute; }
+.export-illustration > :first-child { top: 4px; left: 4px; }
+.export-illustration > :nth-child(2) { top: 0; left: 99px; }
+.export-illustration > :nth-child(3) { top: 56px; left: 72px; }
+.export-illustration > span {
+    display: grid;
+    place-items: center;
+    top: 107px;
+    left: 111px;
+    width: 49px;
+    height: 49px;
+    background: #2e7d37;
+    border: 2px solid white;
+    border-radius: 50%;
+}
+#export-progress h2, .export-download-dialog h2 { font-size: 21px; line-height: 1.4; font-weight: 700; }
+#export-progress p, .export-download-dialog p { margin-top: 17px; font-size: 15px; line-height: 1.7; color: #343a36; }
+.export-download-dialog { width: min(336px, calc(100% - 24px)); padding: 48px 30px 26px; }
+.export-download-dialog button { position: absolute; top: 24px; right: 26px; padding: 3px; cursor: pointer; }
+.export-download-dialog .asha-export-emblem { margin: 0 auto 16px; padding: 23px; }
+.export-download-dialog h2 { font-size: 20px; }
+.export-download-dialog p { font-size: 13px; overflow-wrap: anywhere; min-height: 44px; }
+.export-download-dialog progress { width: 100%; height: 12px; margin-top: 30px; accent-color: #2e7d37; border-radius: 99px; overflow: hidden; }
+#download-percent { display: block; margin-top: 10px; text-align: right; color: #2e7d37; font-size: 12px; font-weight: 600; }
+
+.asha-anonymous .asha-modal { width: min(320px, calc(100% - 24px)); padding: 16px; border-radius: 20px; }
+.asha-anonymous .asha-modal > p { margin-top: 8px; }
+.asha-anonymous .asha-primary { min-height: 40px; padding: 8px; font-family: var(--font-modal); }
+.asha-anonymous #anonim-status:empty { display: none; }
+.asha-anonymous a.underline { display: inline-block; margin-top: 12px; font-size: 13px; }
+.profile-edit-photo { align-self: center; text-align: center; cursor: pointer; color: #355e43; }
+.profile-edit-photo img { width: 90px; height: 90px; margin: 0 auto 12px; border-radius: 50%; object-fit: cover; }
+.profile-edit > p:not(.asha-errors) { text-align: center; font-size: 12px; color: #727972; margin-top: 6px; }
+.profile-edit label { font-size: 15px; font-weight: 600; }
+.profile-edit label[for="nama"] { margin-top: 32px; }
+.profile-edit #nama { margin-top: 8px; padding: 12px 16px; border-radius: 12px; border: 1px solid #d0e2d5; }
+.profile-edit:has(#foto:focus-visible) .profile-edit-photo { outline: 2px solid #355e43; }
+
+.export-download-dialog progress::-webkit-progress-bar { background: #eaf8ef; }
+.export-download-dialog progress::-webkit-progress-value { background: #2e7d37; }
+.asha-export-select .asha-export-hero p { padding-inline: 0; }
+.asha-export-select .asha-footer { margin-inline: 2px; }
+.asha-export .asha-content > .asha-export-group:not(.asha-export-result) { margin-inline: 2px; }
+.asha-export-result { margin-inline: -2px; }
+.asha-export-complete .asha-content > .asha-footer { margin-inline: 0; }
+.asha-export .asha-footer .asha-primary { font-weight: 600; }
+.asha-thanks .asha-content { padding-inline: 24px; }
+.asha-thanks .asha-footer { margin-inline: -4px; }

@@ -4,18 +4,34 @@
 @section('content')
     <div class="asha-screen">
         <x-asha-flow-header :back="route('profile')" title="Edit Profil"/>
-        <section class="asha-content">
-        @foreach ($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
-        <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-3">
+        <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="asha-content profile-edit">
             @csrf
             @method('PUT')
+            <label for="foto" class="profile-edit-photo">
+                <img id="photo-preview" src="{{ $profilePhoto ? route('profile.photo') : asset('images/uc-asha/profile-avatar.svg') }}" alt="Foto profil">
+                <span>Ubah Foto Profil</span>
+            </label>
+            <input id="foto" type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
+            <p>JPG, PNG, atau WebP. Maksimal 2 MB.</p>
+            @error('foto')<p class="asha-errors" role="alert">{{ $message }}</p>@enderror
             <label for="nama">Nama</label>
-            <input id="nama" name="nama" value="{{ old('nama', $name) }}" required maxlength="100" class="block w-full border p-2">
-            <label for="foto">Foto profil (maks. 2 MB)</label>
-            <input id="foto" type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="block">
-            <button class="asha-primary">Simpan</button>
+            <input id="nama" name="nama" value="{{ old('nama', $name) }}" required maxlength="100" autocomplete="name">
+            @error('nama')<p class="asha-errors" role="alert">{{ $message }}</p>@enderror
+            <div class="asha-footer"><button class="asha-primary">Simpan</button></div>
         </form>
-        <a class="underline" href="{{ route('profile') }}">Kembali ke Profil</a>
-        </section>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        const photo = document.querySelector('#foto');
+        const preview = document.querySelector('#photo-preview');
+        let previewUrl;
+        photo.addEventListener('change', () => {
+            if (!photo.files.length) return;
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = URL.createObjectURL(photo.files[0]);
+            preview.src = previewUrl;
+        });
+    </script>
+@endpush

@@ -37,6 +37,7 @@
             </div>
 
             <h2 class="asha-slot-title">Pilih waktu tersedia</h2>
+            <p id="slot-error" role="alert" class="asha-errors" hidden></p>
             <form id="asha-hold-slot" method="post" action="{{ route('sesi-saya.hold-slot', $session->id) }}">
                 @csrf
                 @if ($slots->isEmpty())
@@ -55,19 +56,54 @@
             </form>
 
             <div class="asha-footer">
-                @if ($selected && $selected->tanggal === $date)
-                    <p class="mb-2 text-xs">Slot {{ substr($selected->jam_mulai, 0, 5) }} WIB ditahan 15 menit.</p>
-                    <form method="post" action="{{ route('sesi-saya.reschedule', $session->id) }}">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="slot_id" value="{{ $selected->id }}">
-                        <button class="asha-primary">Konfirmasi</button>
-                    </form>
-                    <button form="asha-hold-slot" class="mt-2 w-full text-center text-xs underline">Tahan slot lain</button>
-                @else
-                    <button form="asha-hold-slot" class="asha-primary" @disabled($slots->isEmpty())>Pilih &amp; tahan slot</button>
-                @endif
+                <noscript>
+                    @if ($selected && $selected->tanggal === $date)
+                        <button form="asha-confirm-slot" class="asha-primary">Simpan slot yang ditahan</button>
+                    @endif
+                </noscript>
+                <button form="asha-hold-slot" class="asha-primary" @disabled($slots->isEmpty())>
+                    Konfirmasi
+                </button>
             </div>
+            <form id="asha-confirm-slot" method="post" action="{{ route('sesi-saya.reschedule', $session->id) }}">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="slot_id" value="{{ $selected?->id }}">
+            </form>
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        const holdForm = document.querySelector('#asha-hold-slot');
+        const confirmForm = document.querySelector('#asha-confirm-slot');
+        const slotError = document.querySelector('#slot-error');
+
+        holdForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = event.submitter;
+            button.disabled = true;
+            slotError.hidden = true;
+            try {
+                const response = await fetch(holdForm.action, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    body: new FormData(holdForm),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.slot_id) {
+                    throw new Error(result.errors?.slot_id?.[0] || result.errors?.sesi?.[0] || 'Jadwal tidak tersedia.');
+                }
+                confirmForm.elements.slot_id.value = result.slot_id;
+                confirmForm.submit();
+            } catch (error) {
+                slotError.textContent = error instanceof TypeError || error instanceof SyntaxError
+                    ? 'Gagal memilih slot. Muat ulang halaman dan coba lagi.'
+                    : error.message;
+                slotError.hidden = false;
+                button.disabled = false;
+            }
+        });
+    </script>
+@endpush

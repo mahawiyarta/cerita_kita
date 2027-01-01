@@ -7,11 +7,11 @@
             <h1>Sesi Dibatalkan</h1>
             <img class="asha-cancelled-hero" src="{{ asset('images/uc-asha/cancel-calendar.png') }}" alt="">
             <h2>Sesi Berhasil Dibatalkan</h2>
-            <p class="mt-2">Sesi kamu dengan {{ $session['psikolog'] }} pada {{ $session['jadwal'] }} telah dibatalkan.</p>
+            <p class="mt-2">Sesi kamu dengan {{ $session['psikolog'] }} pada {{ $session['tanggal'] }} telah dibatalkan.</p>
 
             <aside class="asha-cancel-panel">
                 <img src="{{ asset('images/uc-asha/cancel-info.svg') }}" alt="">
-                <p>Slot sesi ini sudah dilepas. Hubungi layanan CeritaKita untuk informasi pengembalian dana.</p>
+                <p>Slot sesi ini sudah dilepas. Pembatalan kurang dari 24 jam sebelum sesi dimulai tidak mendapat pengembalian dana. Hubungi layanan CeritaKita untuk informasi lebih lanjut.</p>
             </aside>
             <aside class="asha-cancel-panel asha-cancel-panel-help">
                 <h3>Butuh bantuan lain saat ini?</h3>

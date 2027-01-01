@@ -17,13 +17,13 @@ class AnonymousModeController extends Controller
     public function status(Request $request): View
     {
         return view('anonymous-mode', [
-            'active' => PengaturanPrivasi::query()->where('akun_id', $request->user()->getAuthIdentifier())
-                ->where('mode_anonim', true)->exists(),
+            'active' => $this->isActive($request),
         ]);
     }
 
     public function data(Request $request): JsonResponse
     {
+        abort_if($this->isActive($request), 409);
         $id = $request->user()->getAuthIdentifier();
 
         return response()->json([
@@ -43,6 +43,12 @@ class AnonymousModeController extends Controller
         return response()->json(['redirect' => route('profile')]);
     }
 
+    private function isActive(Request $request): bool
+    {
+        return PengaturanPrivasi::query()->where('akun_id', $request->user()->getAuthIdentifier())
+            ->where('mode_anonim', true)->exists();
+    }
+
     private function enkripsiData(Request $request, string $reference): void
     {
         // Perangkat mengenkripsi salinan lokal sebelum mengirim referensi ini.
@@ -52,6 +58,7 @@ class AnonymousModeController extends Controller
 
         DB::transaction(function () use ($account, $id, $reference) {
             $account->newQuery()->lockForUpdate()->findOrFail($id);
+            abort_if(PengaturanPrivasi::query()->where('akun_id', $id)->where('mode_anonim', true)->exists(), 409);
             $key = KunciEnkripsi::query()->firstOrNew(['akun_id' => $id, 'key_reference' => $reference]);
             $key->forceFill(['algoritma' => 'AES-256-GCM'])->save();
 

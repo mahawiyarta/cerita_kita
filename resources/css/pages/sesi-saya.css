@@ -151,6 +151,11 @@
 
 .sessions-actions > a:first-child {
     padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: .24px;
+    text-align: center;
     background: var(--color-primary);
     color: var(--color-white);
 }
@@ -167,9 +172,34 @@
     color: #355e43;
 }
 
-.sessions-demo {
-    margin-top: 12px;
-    color: #727972;
+.sessions-review,
+.sessions-reviewed {
+    display: block;
+    margin-top: 16px;
+    text-align: center;
+    color: #355e43;
     font-size: 12px;
     line-height: 16px;
+}
+
+.sessions-review {
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: white;
+    font-weight: 600;
+}
+
+.sessions-actions .asha-modal-copy {
+    font-size: 16px;
+    line-height: 26px;
+}
+
+.sessions-actions .asha-modal-copy strong {
+    color: #355e43;
+}
+
+.sessions-actions .asha-modal form button {
+    min-height: 26px;
+    padding-block: 4px;
 }

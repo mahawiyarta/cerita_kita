@@ -6,7 +6,7 @@
         <div class="asha-content">
             <img class="asha-success-mark" src="{{ asset('images/uc-asha/reschedule-check.svg') }}" alt="">
             <h1>Jadwal Berhasil Diubah</h1>
-            <p class="asha-success-copy">Sesi konsultasi kamu telah dijadwalkan ulang</p>
+            <p class="asha-success-copy">Sesi konsultasi kamu telah<br>dijadwalkan ulang</p>
 
             <div class="asha-confirm-card">
                 <div class="asha-provider">
@@ -25,7 +25,7 @@
                 </div>
                 <ul>
                     @foreach ([
-                        ['date.png', 'Tanggal ' . explode(', ', $session['jadwal'], 2)[0]],
+                        ['date.png', 'Tanggal ' . $session['tanggal']],
                         ['time.png', 'Waktu ' . $session['waktu_detail']],
                         ['type.png', $session['jenis']],
                         ['location.svg', implode(', ', $session['lokasi'])],

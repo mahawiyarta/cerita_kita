@@ -12,7 +12,7 @@
     @php
         $back = route('sesi-saya', ['tab' => $session['tab']]);
         $fields = [
-            ['date.png', 'Tanggal', [explode(', ', $session['jadwal'], 2)[0]]],
+            ['date.png', 'Tanggal', [$session['tanggal']]],
             ['time.png', 'Waktu', [$session['waktu_detail']]],
             ['duration.png', 'Durasi', [$session['durasi']]],
             ['type.png', 'Jenis Sesi', [$session['jenis']]],
@@ -38,6 +38,12 @@
                 </div>
                 <div>
                     <h2>{{ $session['psikolog'] }}</h2>
+                    @if ($rating !== null)
+                        <span class="session-detail-rating">
+                            <img src="{{ asset('images/detail-sesi/rating.svg') }}" alt="Rating">
+                            {{ number_format((float) $rating, 1) }}
+                        </span>
+                    @endif
                 </div>
             </div>
 
@@ -57,8 +63,8 @@
 
             <div class="session-detail-notes">
                 <h2>Catatan</h2>
-                <div class="session-detail-note-box" aria-label="Belum ada catatan sesi"></div>
-                <p class="session-detail-demo">Status · {{ $session['status'] }}</p>
+                <p class="session-detail-note-box">{{ $note ?: 'Belum ada catatan sesi.' }}</p>
+                <p class="session-detail-status">Status · {{ $session['status'] }}</p>
             </div>
 
             <a class="session-detail-return" href="{{ $back }}">Kembali ke Sesi Saya</a>

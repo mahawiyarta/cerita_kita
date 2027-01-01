@@ -119,11 +119,15 @@
 
 .session-detail-note-box {
     min-height: 95px;
+    padding: 12px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     border: 1px solid #d6e4da;
     border-radius: 10px;
 }
 
-.session-detail-demo {
+.session-detail-status {
     margin-top: 8px;
     color: var(--color-description);
     font-size: 12px;

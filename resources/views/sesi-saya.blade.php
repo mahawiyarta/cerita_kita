@@ -33,9 +33,6 @@
             @foreach ($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
             <ul class="sessions-list">
                 @forelse ($sessions as $session)
-                    @php
-                        [$date, $time] = array_pad(explode(', ', $session['jadwal'], 2), 2, '');
-                    @endphp
                     <li class="sessions-card">
                         <a class="sessions-summary" href="{{ route('sesi-saya.show', ['id' => $session['id']]) }}">
                             @if ($session['psikolog'] === 'Rizky Amalia, M.Psi')
@@ -47,15 +44,13 @@
                                 <h3>Sesi dengan {{ $session['psikolog'] }}</h3>
                                 <p class="sessions-date">
                                     <img src="{{ asset('images/sesi-saya/calendar.svg') }}" alt="">
-                                    <span><span aria-hidden="true">📅</span> {{ $date }}</span>
+                                    <span><span aria-hidden="true">📅</span> {{ $session['tanggal'] }}</span>
                                 </p>
-                                @if ($time !== '')
-                                    <p>
-                                        <img src="{{ asset('images/sesi-saya/clock.svg') }}" alt="">
-                                        <span><span aria-hidden="true">⏰</span> {{ $time }}</span>
-                                    </p>
-                                @endif
-                                @if ($tab === 'selesai')
+                                <p>
+                                    <img src="{{ asset('images/sesi-saya/clock.svg') }}" alt="">
+                                    <span><span aria-hidden="true">⏰</span> {{ $session['jam'] }}</span>
+                                </p>
+                                @if ($tab === 'selesai' || ! $session['canChange'])
                                     <p class="sessions-status">{{ $session['status'] }}</p>
                                 @else
                                     <span class="sr-only">{{ $session['status'] }}</span>
@@ -63,15 +58,15 @@
                             </div>
                         </a>
 
-                        @if ($tab === 'mendatang')
+                        @if ($session['canChange'])
                             <div class="sessions-actions">
-                                <a class="btn-primary rounded p-2 text-center" href="{{ route('sesi-saya.edit-reschedule', $session['id']) }}">Reschedule Sesi</a>
+                                <a class="btn-primary" href="{{ route('sesi-saya.edit-reschedule', $session['id']) }}">Reschedule Sesi</a>
                                 <button type="button" data-cancel-dialog="cancel-session-{{ $session['id'] }}">Batalkan Sesi</button>
                                 <dialog id="cancel-session-{{ $session['id'] }}" class="asha-modal"
                                         aria-labelledby="cancel-title-{{ $session['id'] }}">
                                     <div class="asha-modal-icon asha-warning-icon"><img src="{{ asset('images/uc-asha/cancel-warning.svg') }}" alt=""></div>
                                     <h2 id="cancel-title-{{ $session['id'] }}">Yakin mau membatalkan sesi konsultasi ini?</h2>
-                                    <p class="asha-modal-copy">Sesi akan dibatalkan dan slotnya akan dilepas.</p>
+                                    <p class="asha-modal-copy">Pembatalan kurang dari 24 jam sebelum sesi dimulai tidak mendapatkan pengembalian dana (Refund) sesuai kebijakan operasional klinis <strong>CeritaKita</strong>.</p>
                                     <form method="dialog">
                                         <button class="asha-primary" autofocus>Gak Jadi, Kembali</button>
                                     </form>
@@ -83,7 +78,9 @@
                                 </dialog>
                             </div>
                         @elseif ($session['reviewable'])
-                            <a class="mt-2 block underline" href="{{ route('sesi-saya.reviews.create', $session['id']) }}">Beri Ulasan</a>
+                            <a class="sessions-review" href="{{ route('sesi-saya.reviews.create', $session['id']) }}">Beri Ulasan</a>
+                        @elseif ($session['reviewed'])
+                            <p class="sessions-reviewed">Ulasan sudah dikirim</p>
                         @endif
                     </li>
                 @empty
@@ -91,7 +88,7 @@
                 @endforelse
             </ul>
 
-            @if ($tab === 'mendatang' && count($sessions) > 0)
+            @if ($sessions->isNotEmpty())
                 <aside class="sessions-preparation">
                     <img src="{{ asset('images/sesi-saya/preparation.svg') }}" alt="">
                     <div>

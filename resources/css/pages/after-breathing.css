@@ -53,6 +53,18 @@
     line-height: 19px;
     text-align: center;
 }
+.after-breathing-summary {
+    margin: -10px 0 20px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background-color: #F0F7F2;
+    color: #315F43;
+    font-family: var(--font-primary);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+}
 .after-breathing-actions {
     width: 100%;
     max-width: 289px;

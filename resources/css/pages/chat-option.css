@@ -47,6 +47,65 @@
     font-weight: 400;
     line-height: 19px;
 }
+.chat-resume-card {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1px solid #B9D3C2;
+    border-radius: 12px;
+    background-color: #F0F7F2;
+}
+.chat-resume-label {
+    margin: 0 0 4px;
+    color: #4D775A;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+.chat-resume-title {
+    margin: 0 0 6px;
+    color: #0D1C2E;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+.chat-resume-text {
+    margin: 0 0 12px;
+    color: #414942;
+    font-size: 12px;
+    line-height: 18px;
+}
+.chat-resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.chat-resume-continue,
+.chat-resume-new {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.chat-resume-continue {
+    background-color: #4D775A;
+    color: #FFFFFF;
+}
+.chat-resume-new {
+    background-color: #FFFFFF;
+    color: #315F43;
+    border: 1px solid #4D775A;
+}
+.chat-resume-continue:focus-visible,
+.chat-resume-new:focus-visible {
+    outline: 2px solid #4D775A;
+    outline-offset: 3px;
+}
 .chat-mode-list {
     display: flex;
     flex-direction: column;

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AkunPengguna;
 use App\Models\User;
 
 return [
@@ -64,7 +65,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => App\Models\AkunPengguna::class,
+            'model' => AkunPengguna::class,
         ],
 
         // 'users' => [

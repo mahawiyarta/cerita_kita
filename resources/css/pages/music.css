@@ -52,6 +52,16 @@
     flex-direction: column;
     gap: 14px;
 }
+.music-empty-state {
+    margin: 0;
+    padding: 18px;
+    border: 1px solid #E4EAE6;
+    border-radius: 18px;
+    color: #414942;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: center;
+}
 .music-option {
     width: 100%;
     min-height: 80px;
@@ -161,8 +171,8 @@
     position: absolute;
     top: 12px;
     right: 14px;
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -210,6 +220,13 @@
     font-weight: 400;
     line-height: 20px;
     color: #414942;
+}
+.music-preview {
+    width: 100%;
+    margin-bottom: 18px;
+}
+.music-preview[hidden] {
+    display: none;
 }
 .music-modal-actions {
     width: 100%;

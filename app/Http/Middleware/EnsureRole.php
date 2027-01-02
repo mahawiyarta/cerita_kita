@@ -13,20 +13,17 @@ class EnsureRole
         Request $request,
         Closure $next,
         string $role
-    ): Response
-    {
+    ): Response {
         $akun = Auth::user();
         if ($akun) {
             if ($akun->peran !== $role) {
                 abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
             }
-        }
-        elseif ($request->session()->get('is_anonymous') === true) {
+        } elseif ($request->session()->get('is_anonymous') === true) {
             if ($role !== 'mahasiswa') {
                 abort(403, 'Mode anonim tidak dapat mengakses halaman ini.');
             }
-        }
-        else {
+        } else {
             return redirect()->route('login');
         }
         $response = $next($request);
@@ -34,6 +31,7 @@ class EnsureRole
             'Cache-Control',
             'no-store, private'
         );
+
         return $response;
     }
 }

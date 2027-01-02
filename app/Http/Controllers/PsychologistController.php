@@ -24,7 +24,7 @@ class PsychologistController extends Controller
             ->whereHas('tarifSesi');
         $keyword = trim($filters['search'] ?? '');
         if ($keyword !== '') {
-            $pattern = '%' . $keyword . '%';
+            $pattern = '%'.$keyword.'%';
             $query->where(function ($q) use ($pattern) {
                 $q->where('nama', 'ilike', $pattern)
                     ->orWhereHas('spesialisasi', function ($q) use ($pattern) {
@@ -62,8 +62,10 @@ class PsychologistController extends Controller
             $psikolog->setAttribute('jumlah_ulasan', (int) ($summary?->jumlah_ulasan ?? 0));
             $this->getTarifMahasiswa($psikolog, $diskon);
         }
+
         return response()->json(['daftarPsikolog' => $daftarPsikolog]);
     }
+
     public function show(int $psikologId): JsonResponse
     {
         try {
@@ -80,6 +82,7 @@ class PsychologistController extends Controller
                 ->whereRaw('LOWER(TRIM(status)) = ?', ['selesai'])
                 ->count();
             $jadwalPenuh = $jumlahSlot === 0;
+
             return response()->json([
                 'dataPsikolog' => $dataPsikolog,
                 'rataRating' => $rating['rataRating'],
@@ -94,18 +97,22 @@ class PsychologistController extends Controller
             ], 404);
         } catch (QueryException $e) {
             report($e);
+
             return response()->json([
                 'errorMessage' => 'Data psikolog gagal dimuat. Silakan coba lagi.',
             ], 500);
         }
     }
+
     public function indexPage(Request $request): View
     {
         $request->merge([
             'jenis_sesi' => $request->input('jenis_sesi') ?? 'online',
         ]);
+
         return view('psikolog', $this->index($request)->getOriginalContent());
     }
+
     public function showPage(int $id): View|Response
     {
         $response = $this->show($id);
@@ -119,13 +126,15 @@ class PsychologistController extends Controller
                 $response->getStatusCode()
             );
         }
+
         return view('psikolog-detail', $response->getOriginalContent());
     }
+
     private function getDiskonAktif(): ?object
     {
         $user = auth()->user();
         if ($user === null || $user->peran !== 'mahasiswa'
-            || !filter_var($user->mahasiswa_terverifikasi, FILTER_VALIDATE_BOOLEAN)) {
+            || ! filter_var($user->mahasiswa_terverifikasi, FILTER_VALIDATE_BOOLEAN)) {
             return null;
         }
         $diskon = DB::table('diskon_mahasiswa')
@@ -133,8 +142,10 @@ class PsychologistController extends Controller
             ->orderBy('id')
             ->limit(2)
             ->get();
+
         return $diskon->count() === 1 ? $diskon->first() : null;
     }
+
     private function getTarifMahasiswa(Psikolog $psikolog, ?object $diskon): void
     {
         foreach ($psikolog->tarifSesi as $tarif) {
@@ -144,8 +155,7 @@ class PsychologistController extends Controller
                 $nilai = max(0, (float) $diskon->nilai);
                 $jenis = strtolower(trim($diskon->jenis_diskon));
                 $potongan = match ($jenis) {
-                    'persen', 'persentase', 'percentage', 'percent'
-                        => $normal * min($nilai, 100) / 100,
+                    'persen', 'persentase', 'percentage', 'percent' => $normal * min($nilai, 100) / 100,
                     'nominal', 'fixed' => $nilai,
                     default => 0.0,
                 };
@@ -157,21 +167,25 @@ class PsychologistController extends Controller
             $tarif->setAttribute('diskon_diterapkan', $diterapkan);
         }
     }
+
     private function getRatingSummary(int $psikologId): array
     {
         $summary = DB::table('ulasan')
             ->where('psikolog_id', $psikologId)
             ->selectRaw('AVG(rating) AS rata_rating, COUNT(*) AS jumlah_ulasan')
             ->first();
+
         return [
             'rataRating' => $summary->rata_rating !== null
                 ? round((float) $summary->rata_rating, 1) : null,
             'jumlahUlasan' => (int) $summary->jumlah_ulasan,
         ];
     }
+
     private function countAvailable(int $psikologId): int
     {
         $sekarang = now('Asia/Jakarta')->toDateTimeString();
+
         return DB::table('slot_waktu as sw')
             ->join('jadwal_praktik as jp', 'jp.id', '=', 'sw.jadwal_praktik_id')
             ->where('jp.psikolog_id', $psikologId)

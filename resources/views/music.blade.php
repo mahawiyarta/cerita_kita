@@ -8,41 +8,6 @@
 
 @section('content')
 
-@php
-    $musics = [
-        [
-            'id' => 'alam',
-            'title' => 'Tenang di Alam',
-            'description' => 'Suara hutan dan burung.',
-            'icon' => 'music1.svg',
-        ],
-        [
-            'id' => 'laut',
-            'title' => 'Gelombang Laut',
-            'description' => 'Suara debur ombak.',
-            'icon' => 'music2.svg',
-        ],
-        [
-            'id' => 'hujan',
-            'title' => 'Hujan Lembut',
-            'description' => 'Suara hujan menenangkan.',
-            'icon' => 'music3.svg',
-        ],
-        [
-            'id' => 'piano',
-            'title' => 'Piano Relaksasi',
-            'description' => 'Alunan piano yang lembut.',
-            'icon' => 'music4.svg',
-        ],
-        [
-            'id' => 'lofi',
-            'title' => 'Lo-fi Fokus',
-            'description' => 'Musik instrumental ringan.',
-            'icon' => 'music5.svg',
-        ],
-    ];
-@endphp
-
 <section class="music-page">
     <div class="music-container">
         <div class="music-panel">
@@ -63,39 +28,45 @@
                 Pilih musik yang membuatmu lebih tenang
                 selama latihan pernapasan.
             </p>
-            <div class="music-list">
-                @foreach ($musics as $music)
-                    <button
-                        type="button"
-                        class="music-option"
-                        data-music-id="{{ $music['id'] }}"
-                        data-music-title="{{ $music['title'] }}"
-                        aria-pressed="false"
-                    >
-                        <span class="music-thumbnail">
-                            <img
-                                src="{{ asset('icons/' . $music['icon']) }}"
-                                alt=""
-                            >
-                        </span>
-                        <span class="music-info">
-                            <span class="music-name">
-                                {{ $music['title'] }}
+            @if ($musics->isEmpty())
+                <p class="music-empty-state" role="status">
+                    Musik relaksasi belum tersedia.
+                </p>
+            @else
+                <div class="music-list">
+                    @foreach ($musics as $music)
+                        <button
+                            type="button"
+                            class="music-option"
+                            data-music-id="{{ $music['id'] }}"
+                            data-music-title="{{ $music['title'] }}"
+                            data-music-audio="{{ $music['audio_url'] }}"
+                            aria-pressed="false"
+                        >
+                            <span class="music-thumbnail">
+                                <img
+                                    src="{{ asset('icons/music.svg') }}"
+                                    alt=""
+                                >
                             </span>
-                            <span class="music-detail">
-                                {{ $music['description'] }}
+                            <span class="music-info">
+                                <span class="music-name">
+                                    {{ $music['title'] }}
+                                </span>
+                                <span class="music-detail">
+                                    {{ $music['description'] }}
+                                </span>
                             </span>
-                        </span>
-                        <span class="music-play">
-
-                            <img
-                                src="{{ asset('icons/play_music.svg') }}"
-                                alt=""
-                            >
-                        </span>
-                    </button>
-                @endforeach
-            </div>
+                            <span class="music-play">
+                                <img
+                                    src="{{ asset('icons/play_music.svg') }}"
+                                    alt=""
+                                >
+                            </span>
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 </section>
@@ -141,9 +112,17 @@
             id="music-modal-description"
             class="music-modal-description"
         >
-            Musik ini akan diputar selama latihan
-            pernapasan berlangsung.
+            Dengarkan pratinjau di sini, lalu putar musik
+            secara manual selama latihan pernapasan.
         </p>
+        <audio
+            id="music-preview"
+            class="music-preview"
+            controls
+            preload="none"
+            aria-label="Pratinjau musik"
+            hidden
+        ></audio>
         <div class="music-modal-actions">
             <button
                 type="button"
@@ -182,8 +161,12 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('music-modal-cancel');
     const closeButton =
         document.getElementById('music-modal-close');
-    const breathingUrl =
-        "{{ route('breathing-space') }}";
+    const musicPreview =
+        document.getElementById('music-preview');
+    const breathingUrl = new URL(
+        "{{ route('breathing-space') }}",
+        window.location.origin
+    );
     let pendingMusic = null;
     let previousFocus = null;
     function updateSelectedMusic(musicId) {
@@ -200,16 +183,32 @@ document.addEventListener('DOMContentLoaded', function () {
             );
         });
     }
+    const initialMusicId = @json(isset($selectedMusicId) && $selectedMusicId !== null ? (string) $selectedMusicId : null);
     const savedMusic =
-        sessionStorage.getItem('ceritakita.music');
-    updateSelectedMusic(savedMusic || 'alam');
+        initialMusicId || sessionStorage.getItem('ceritakita.music');
+    updateSelectedMusic(savedMusic);
+    if (musicOptions.some(function (option) {
+        return option.dataset.musicId === savedMusic;
+    })) {
+        breathingUrl.searchParams.set('music', savedMusic);
+        document.querySelector('.music-back').href =
+            breathingUrl.toString();
+    }
     function openMusicModal(option) {
         pendingMusic = {
             id: option.dataset.musicId,
-            title: option.dataset.musicTitle
+            title: option.dataset.musicTitle,
+            audioUrl: option.dataset.musicAudio
         };
         selectedMusicText.textContent =
             pendingMusic.title;
+        musicPreview.src = pendingMusic.audioUrl;
+        musicPreview.setAttribute(
+            'aria-label',
+            'Pratinjau musik ' + pendingMusic.title
+        );
+        musicPreview.hidden = false;
+        musicPreview.load();
         previousFocus = document.activeElement;
         musicModal.hidden = false;
         document.body.style.overflow = 'hidden';
@@ -223,6 +222,10 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeMusicModal() {
         musicModal.hidden = true;
         document.body.style.overflow = '';
+        musicPreview.pause();
+        musicPreview.removeAttribute('src');
+        musicPreview.hidden = true;
+        musicPreview.load();
         pendingMusic = null;
         if (previousFocus) {
             previousFocus.focus();
@@ -248,8 +251,10 @@ document.addEventListener('DOMContentLoaded', function () {
             pendingMusic.id
         );
         updateSelectedMusic(pendingMusic.id);
+        musicPreview.pause();
         document.body.style.overflow = '';
-        window.location.assign(breathingUrl);
+        breathingUrl.searchParams.set('music', pendingMusic.id);
+        window.location.assign(breathingUrl.toString());
     });
     document.addEventListener('keydown', function (event) {
         if (musicModal.hidden) return;
@@ -260,6 +265,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (event.key === 'Tab') {
             const focusables = [
                 closeButton,
+                musicPreview,
                 confirmButton,
                 cancelButton
             ];

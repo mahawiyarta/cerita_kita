@@ -8,10 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ProfilPraktik extends Model
 {
     protected $table = 'profil_praktik';
+
     protected $primaryKey = 'id';
+
     const CREATED_AT = null;
+
     const UPDATED_AT = 'updated_at';
+
     public $timestamps = true;
+
     protected $fillable = [
         'psikolog_id',
         'pengalaman',
@@ -19,6 +24,7 @@ class ProfilPraktik extends Model
         'bahasa',
         'tag_utama',
     ];
+
     public function psikolog(): BelongsTo
     {
         return $this->belongsTo(

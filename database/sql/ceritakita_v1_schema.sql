@@ -173,6 +173,21 @@ CREATE TABLE musik_relaksasi (
     audio_path   varchar(255) NOT NULL,
     durasi_detik integer      NOT NULL
 );
+CREATE UNIQUE INDEX IF NOT EXISTS uq_musik_relaksasi_audio_path
+ON musik_relaksasi (audio_path);
+INSERT INTO musik_relaksasi (
+    judul,
+    deskripsi,
+    audio_path,
+    durasi_detik
+)
+VALUES (
+    'Hujan Hutan dan Guntur Jauh',
+    'Suasana hutan Midwest saat hujan, dengan guntur jauh dan kicau burung.',
+    'relaxation/light-rain-distant-thunder-july-5-2016.m4a',
+    110
+)
+ON CONFLICT (audio_path) DO NOTHING;
 
 CREATE TABLE status_pemutaran_musik (
     id                 bigserial   PRIMARY KEY,
@@ -191,6 +206,13 @@ CREATE TABLE mode_chat (
     kode      varchar(20) NOT NULL,
     deskripsi text        NOT NULL
 );
+CREATE UNIQUE INDEX IF NOT EXISTS uq_mode_chat_kode
+ON mode_chat (kode);
+INSERT INTO mode_chat (nama, kode, deskripsi)
+VALUES
+    ('Mode Curhat', 'curhat', 'AI mendengarkan dan memvalidasi perasaan tanpa menghakimi.'),
+    ('Mode Solusi', 'solusi', 'AI membantu membedah masalah dan menawarkan langkah praktis.')
+ON CONFLICT (kode) DO NOTHING;
 
 CREATE TABLE percakapan_ai (
     id           bigserial   PRIMARY KEY,

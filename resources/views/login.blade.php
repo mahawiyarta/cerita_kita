@@ -1,5 +1,4 @@
 @extends('layouts.app')
-
 @section('title', 'Login - Cerita Kita')
 
 @push('styles')
@@ -23,7 +22,13 @@
             Tempat aman untuk bercerita<br>
             dan tumbuh lebih baik
         </p>
-        <form id="login-form" class="login-form">
+        <form
+            id="login-form"
+            class="login-form"
+            method="POST"
+            action="{{ route('login.store') }}"
+        >
+            @csrf
             <label for="email" class="sr-only">
                 Email
             </label>
@@ -39,6 +44,7 @@
                     name="email"
                     class="login-input"
                     placeholder="Email"
+                    value="{{ old('email') }}"
                     autocomplete="email"
                     required
                 >
@@ -74,6 +80,11 @@
                     >
                 </button>
             </div>
+            @if ($errors->any())
+                <div class="login-error" role="alert">
+                    {{ $errors->first() }}
+                </div>
+            @endif
             <button type="submit" class="login-button">
                 Login
             </button>
@@ -98,11 +109,19 @@
         ></p>
     </div>
 </section>
+<form
+    id="anonymous-login-form"
+    method="POST"
+    action="{{ route('login.anonymous') }}"
+    hidden
+>
+    @csrf
+</form>
+
 @include('components.modal-anonim')
-
 @endsection
-
 @push('scripts')
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const passwordInput =
@@ -117,11 +136,10 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('anonymous-modal');
     const modalCloseButton =
         document.getElementById('anonymous-modal-close');
-    const loginForm =
-        document.getElementById('login-form');
+    const anonymousForm =
+        document.getElementById('anonymous-login-form');
     const registerLink =
         document.getElementById('register-link');
-    const homeUrl = "{{ route('home') }}";
     toggleButton.addEventListener('click', function () {
         const isHidden =
             passwordInput.type === 'password';
@@ -137,10 +155,6 @@ document.addEventListener('DOMContentLoaded', function () {
             'aria-pressed',
             String(isHidden)
         );
-    });
-    loginForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        window.location.assign(homeUrl);
     });
     let previousFocus = null;
     function openAnonymousModal() {
@@ -159,9 +173,9 @@ document.addEventListener('DOMContentLoaded', function () {
     anonymousButton.addEventListener('click', function () {
         openAnonymousModal();
     });
-    modalCloseButton.addEventListener('click', function () {
-        closeAnonymousModal();
-        window.location.assign(homeUrl);
+    modalCloseButton.addEventListener('click', function (event) {
+        event.preventDefault();
+        anonymousForm.requestSubmit();
     });
     anonymousModal.addEventListener('click', function (event) {
         if (event.target === anonymousModal) {
@@ -181,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
             modalCloseButton.focus();
         }
     });
-        registerLink.addEventListener('click', function (event) {
+    registerLink.addEventListener('click', function (event) {
         event.preventDefault();
         feedback.textContent =
             'Halaman pendaftaran belum tersedia.';

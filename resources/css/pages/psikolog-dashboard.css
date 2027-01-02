@@ -1,0 +1,210 @@
+.psych-dashboard-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    background-color: #F5F5F5;
+    font-family: var(--font-primary, sans-serif);
+}
+.psych-dashboard-container {
+    width: 100%;
+    max-width: 393px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: #F5F7F5;
+    box-sizing: border-box;
+}
+.psych-dashboard-header {
+    padding: 28px 22px;
+    background-color: #4D775A;
+    border-radius: 0 0 28px 28px;
+    color: #FFFFFF;
+}
+.psych-dashboard-brand {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+.psych-dashboard-header-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.22);
+    margin: 18px 0 22px;
+}
+.psych-dashboard-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.psych-welcome-label {
+    margin: 0 0 5px;
+    font-size: 12px;
+    color: #DDE9DF;
+}
+.psych-dashboard-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.psych-dashboard-subtitle {
+    margin: 6px 0 0;
+    font-size: 11px;
+    color: #DDE9DF;
+}
+.psych-dashboard-avatar {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(255, 255, 255, 0.8);
+}
+.psych-dashboard-content {
+    padding: 24px 18px;
+}
+.psych-dashboard-section {
+    margin-bottom: 28px;
+}
+.psych-section-title {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #263B30;
+}
+.psych-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+.psych-stat-card {
+    padding: 18px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background-color: #FFFFFF;
+    border: 1px solid #E5ECE7;
+    border-radius: 16px;
+    text-align: center;
+}
+.psych-stat-card strong {
+    color: #4D775A;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.psych-stat-card span {
+    font-size: 10px;
+    font-weight: 500;
+    color: #637568;
+}
+.psych-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.psych-menu-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 132px;
+    padding: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid #E5ECE7;
+    border-radius: 18px;
+    box-sizing: border-box;
+    text-decoration: none;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
+}
+.psych-menu-card[href] {
+    cursor: pointer;
+}
+.psych-menu-card[href]:hover {
+    background-color: #EDF4EF;
+    border-color: #A5BDAA;
+}
+.psych-menu-card:focus-visible {
+    outline: 2px solid #4D775A;
+    outline-offset: 3px;
+}
+.psych-menu-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 13px;
+    color: #4D775A;
+    background-color: #DEEBE1;
+    border-radius: 12px;
+}
+.psych-menu-icon svg {
+    width: 25px;
+    height: 25px;
+}
+.psych-menu-card h3 {
+    margin: 0 0 5px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #263B30;
+}
+.psych-menu-card p {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #718078;
+}
+.psych-dashboard-note {
+    margin: 20px 0 0;
+    text-align: center;
+    font-size: 11px;
+    color: #87A993;
+}
+@media (max-width: 360px) {
+    .psych-dashboard-header {
+        padding: 24px 16px;
+    }
+    .psych-dashboard-content {
+        padding: 20px 14px;
+    }
+    .psych-dashboard-name {
+        font-size: 18px;
+    }
+    .psych-menu-card {
+        padding: 12px;
+    }
+}
+.logout-form {
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+.logout-button {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #FFFFFF;
+    border: 1px solid #DC2626;
+    border-radius: 14px;
+    color: #DC2626;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.logout-button:hover {
+    background-color: #FEF2F2;
+}
+.logout-button:focus-visible {
+    outline: 2px solid #DC2626;
+    outline-offset: 3px;
+}

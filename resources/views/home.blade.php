@@ -47,7 +47,7 @@
     <div class="home-container">
         <header class="home-header">
             <h1 class="home-greeting">
-                Halo, Zaki!
+                Halo, {{ auth()->check() ? explode(' ', auth()->user()->nama)[0] : 'Teman' }}!
             </h1>
             <div class="home-streak">
                 <img
@@ -225,6 +225,16 @@
                 </h2>
             </a>
             </section>
+            <form
+                method="POST"
+                action="{{ route('logout') }}"
+                class="logout-form"
+            >
+                @csrf
+                <button type="submit" class="logout-button">
+                    Keluar
+                </button>
+            </form>
         </div>
         <nav
             class="home-bottom-nav"

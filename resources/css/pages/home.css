@@ -454,3 +454,33 @@
         font-size: 18px;
     }
 }
+.logout-form {
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+.logout-button {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #FFFFFF;
+    border: 1px solid #DC2626;
+    border-radius: 14px;
+    color: #DC2626;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.logout-button:hover {
+    background-color: #FEF2F2;
+}
+.logout-button:focus-visible {
+    outline: 2px solid #DC2626;
+    outline-offset: 3px;
+}

@@ -29,10 +29,10 @@
                     </div>
                     <div class="profile-user-info">
                         <h2 class="profile-user-name">
-                            Zaki Rizal
+                            {{ auth()->user()?->nama ?? 'Pengguna Anonim' }}
                         </h2>
                         <p class="profile-user-email">
-                            zakigaming67@student.ac.id
+                            {{ auth()->user()?->email ?? 'Mode Anonim' }}
                         </p>
                         <button
                             type="button"

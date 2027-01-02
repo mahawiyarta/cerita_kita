@@ -23,6 +23,17 @@
                 Gimana rasanya? Pikiranmu sekarang
                 harusnya sudah terasa sedikit lebih lega.
             </p>
+            @if ($duration !== null)
+                <p class="after-breathing-summary">
+                    @if ($status === 'dihentikan')
+                        Latihan dihentikan setelah
+                    @else
+                        Kamu berlatih selama
+                    @endif
+                    {{ intdiv($duration, 60) }} menit
+                    {{ $duration % 60 }} detik.
+                </p>
+            @endif
             <div class="after-breathing-actions">
                 <a
                     href="{{ route('journal') }}"

@@ -15,6 +15,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call([
+            SkalaMoodSeeder::class,
+            LabelEmosiSeeder::class,
+            PanduanDurasiPernapasanSeeder::class,
+            MusikRelaksasiSeeder::class,
+            ModeChatSeeder::class,
+        ]);
+
         // User::factory(10)->create();
 
         User::factory()->create([

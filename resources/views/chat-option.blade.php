@@ -23,7 +23,44 @@
                     menyelesaikan apa yang ada di pikiran.
                 </p>
             </div>
-            <div class="chat-mode-list">
+            @if ($resumable)
+                <section
+                    id="chat-resume-card"
+                    class="chat-resume-card"
+                    aria-labelledby="chat-resume-title"
+                >
+                    <p class="chat-resume-label">
+                        Percakapan belum selesai
+                    </p>
+                    <h3
+                        id="chat-resume-title"
+                        class="chat-resume-title"
+                    >
+                        Lanjutkan Percakapan {{ $resumable->modeChat->kode === 'solusi' ? 'Solusi' : 'Curhat' }}?
+                    </h3>
+                    <p class="chat-resume-text">
+                        Kamu punya percakapan yang belum selesai.
+                        Lanjutkan atau mulai percakapan baru.
+                    </p>
+                    <div class="chat-resume-actions">
+                        <a
+                            href="{{ route('chat-interface', ['conversation' => $resumable->id]) }}"
+                            class="chat-resume-continue"
+                        >
+                            Lanjutkan Percakapan
+                        </a>
+                        <button
+                            type="button"
+                            id="chat-start-new"
+                            class="chat-resume-new"
+                            style="border:0;cursor:pointer;"
+                        >
+                            Mulai Baru
+                        </button>
+                    </div>
+                </section>
+            @endif
+            <div id="chat-mode-list" class="chat-mode-list">
                 <article class="chat-mode-card vent">
                     <div class="chat-mode-icons">
                         <div class="chat-mode-primary-icon">
@@ -47,16 +84,17 @@
                         tanpa menghakimi atau menggurui.
                         Cocok saat kamu hanya butuh didengar.
                     </p>
-                    <a
-                        href="{{ route('chat-interface') }}"
-                        class="chat-mode-button"
-                    >
+                    <form method="POST" action="{{ route('chat.conversations.store') }}" style="margin:0;">
+                        @csrf
+                        <input type="hidden" name="mode" value="curhat">
+                        <button type="submit" class="chat-mode-button" style="border:0;width:100%;cursor:pointer;">
                         <span>Mulai Curhat</span>
                         <img
                             src="{{ asset('icons/arrow_next.svg') }}"
                             alt=""
                         >
-                    </a>
+                        </button>
+                    </form>
                 </article>
                 <article class="chat-mode-card advice">
                     <div class="chat-mode-icons">
@@ -81,16 +119,17 @@
                         dan mencari jalan keluar konkret.
                         Cocok saat kamu butuh perspektif baru.
                     </p>
-                    <a
-                        href="{{ route('chat-interface') }}"
-                        class="chat-mode-button"
-                    >
+                    <form method="POST" action="{{ route('chat.conversations.store') }}" style="margin:0;">
+                        @csrf
+                        <input type="hidden" name="mode" value="solusi">
+                        <button type="submit" class="chat-mode-button" style="border:0;width:100%;cursor:pointer;">
                         <span>Cari Solusi</span>
                         <img
                             src="{{ asset('icons/arrow_next.svg') }}"
                             alt=""
                         >
-                    </a>
+                        </button>
+                    </form>
                 </article>
             </div>
         </main>
@@ -154,3 +193,24 @@
 </section>
 
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const startNewButton = document.getElementById('chat-start-new');
+    const resumeCard = document.getElementById('chat-resume-card');
+    const modeList = document.getElementById('chat-mode-list');
+    if (!startNewButton || !resumeCard || !modeList) {
+        return;
+    }
+    startNewButton.addEventListener('click', function () {
+        resumeCard.hidden = true;
+        modeList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const firstModeButton = modeList.querySelector('button[type="submit"]');
+        if (firstModeButton) {
+            firstModeButton.focus();
+        }
+    });
+});
+</script>
+@endpush

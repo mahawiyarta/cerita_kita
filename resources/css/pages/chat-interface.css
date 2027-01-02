@@ -46,6 +46,19 @@
     font-weight: 600;
     color: #315F43;
 }
+.anima-mode {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background-color: #FFFFFF;
+    color: #315F43;
+    font-size: 9px;
+    font-weight: 500;
+    line-height: 14px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
 .anima-online {
     display: flex;
     align-items: center;
@@ -140,6 +153,12 @@
     border-top: 1px solid #E8ECE9;
     background-color: #FFFFFF;
 }
+.anima-disclosure {
+    margin: 0 0 10px;
+    color: #414942;
+    font-size: 12px;
+    line-height: 17px;
+}
 .anima-chat-form {
     display: flex;
     align-items: center;
@@ -209,6 +228,40 @@
     opacity: 0.5;
     cursor: wait;
 }
+.anima-quick-replies {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+    padding: 8px 18px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.anima-quick-replies[hidden] {
+    display: none;
+}
+.anima-quick-replies::-webkit-scrollbar {
+    display: none;
+}
+.anima-quick-reply {
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #B9D3C2;
+    border-radius: 17px;
+    background-color: #F0F7F2;
+    color: #315F43;
+    font-family: var(--font-primary);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.anima-quick-reply:hover {
+    background-color: #E1EEE5;
+}
+.anima-quick-reply:focus-visible {
+    outline: 2px solid #4D775A;
+    outline-offset: 2px;
+}
 .anima-feedback {
     margin: 0;
     padding: 0 18px;
@@ -218,6 +271,31 @@
 }
 .anima-feedback:empty {
     display: none;
+}
+.anima-retry {
+    align-self: center;
+    flex-shrink: 0;
+    min-height: 36px;
+    margin: 6px 18px 0;
+    padding: 7px 16px;
+    border: 1px solid #B04545;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    color: #B04545;
+    font-family: var(--font-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.anima-retry[hidden] {
+    display: none;
+}
+.anima-retry:hover {
+    background-color: #FBEFEF;
+}
+.anima-retry:focus-visible {
+    outline: 2px solid #B04545;
+    outline-offset: 3px;
 }
 .anima-bottom-nav {
     flex-shrink: 0;

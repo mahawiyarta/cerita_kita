@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\AkunPengguna;
+use App\Models\MusikRelaksasi;
 use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BreathingControllerTest extends TestCase
@@ -21,12 +24,30 @@ class BreathingControllerTest extends TestCase
         $response->assertViewIs('breathing-space');
     }
 
+    public function test_breathing_page_ignores_a_selected_track_with_a_newline_path(): void
+    {
+        Storage::fake('public');
+        $music = MusikRelaksasi::create([
+            'judul' => 'Invalid track',
+            'deskripsi' => 'Unsafe path',
+            'audio_path' => "music/track\nname.mp3",
+            'durasi_detik' => 300,
+        ]);
+
+        $response = $this->get(route('breathing-space', [
+            'music' => $music->getKey(),
+        ]));
+
+        $response->assertOk()
+            ->assertDontSee('Invalid track');
+    }
+
     public function test_start_creates_an_active_breathing_session(): void
     {
         $this->createBreathingTables();
         $guideId = $this->createBreathingGuide();
 
-        $response = $this->postJson('/breathing-space/start');
+        $response = $this->postJson('/breathing-space/next');
 
         $response->assertCreated();
         $response->assertSessionHas('breathing_session_id');
@@ -43,7 +64,7 @@ class BreathingControllerTest extends TestCase
     {
         $this->createBreathingTables();
 
-        $response = $this->postJson('/breathing-space/start');
+        $response = $this->postJson('/breathing-space/next');
 
         $response->assertStatus(503);
         $this->assertSame(0, DB::table('sesi_pernapasan')->count());
@@ -56,7 +77,7 @@ class BreathingControllerTest extends TestCase
         $startedAt = Carbon::parse('2026-12-01 10:00:00');
         $this->travelTo($startedAt);
 
-        $this->postJson('/breathing-space/start')->assertCreated();
+        $this->postJson('/breathing-space/next')->assertCreated();
         $this->travelTo($startedAt->copy()->addSeconds(42));
 
         $response = $this->postJson('/breathing-space/finish');
@@ -75,6 +96,39 @@ class BreathingControllerTest extends TestCase
         $response = $this->postJson('/breathing-space/finish');
 
         $response->assertStatus(409);
+    }
+
+    public function test_start_attaches_authenticated_account_id(): void
+    {
+        $this->createBreathingTables();
+        $guideId = $this->createBreathingGuide();
+        $account = new AkunPengguna;
+        $account->forceFill([
+            'nama' => 'Mahasiswa Uji',
+            'email' => 'mahasiswa@ceritakita.local',
+            'password_hash' => 'hashed-secret',
+            'peran' => 'mahasiswa',
+            'mahasiswa_terverifikasi' => true,
+        ])->save();
+
+        $response = $this->actingAs($account)->postJson('/breathing-space/next');
+
+        $response->assertCreated();
+        $this->assertDatabaseHas('sesi_pernapasan', [
+            'akun_id' => $account->getKey(),
+            'panduan_id' => $guideId,
+            'status' => 'berlangsung',
+        ]);
+    }
+
+    public function test_breathing_page_wires_music_status_endpoints(): void
+    {
+        $response = $this->get(route('breathing-space'));
+
+        $response->assertOk()
+            ->assertSee(route('music-relaksasi.play'), false)
+            ->assertSee(route('music-relaksasi.control'), false)
+            ->assertSee(route('music-relaksasi.finish'), false);
     }
 
     private function createBreathingTables(): void
